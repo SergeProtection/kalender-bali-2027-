@@ -237,7 +237,7 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
   <div class="greet"><div class="aks">ᬒᬁᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</div><div class="lat">Om, Swastyastu</div></div>
 
   <!-- HARI INI -->
-  <section class="view on" id="v-home"><div class="pad" id="home"></div><div class="pad" id="hs" style="padding-top:0"></div></section>
+  <section class="view on" id="v-home"><div class="pad" id="hs" style="padding-bottom:0"></div><div class="pad" id="home"></div></section>
 
   <!-- KALENDER -->
   <section class="view" id="v-cal">
@@ -339,6 +339,8 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
       <div class="src">Tombol ini membuka chat bot. Ketuk <b>Mulai/Start</b> bila diminta. Ubah atau hentikan kapan saja dengan /pengingat atau /stop.</div>
     </div>
 
+    <div class="h3">📱 Layar utama</div>
+    <div id="hs2"></div>
     <div class="h3">🙏 Panduan Sembahyang</div>
     <details class="acc"><summary>Puja Trisandhya</summary><div class="bd">
       Dilakukan tiga kali sehari: pagi (± 06.00), siang (± 12.00) dan sore (± 18.00). Bait pertama adalah mantra Gayatri:
@@ -817,27 +819,36 @@ document.getElementById('ingkel-info').innerHTML='Wuku dibagi ke dalam 6 ingkel 
 // ---- add to home screen ----
 // Telegram 8.0+: native shortcut that opens the Mini App inside Telegram. Browser: Safari's Share menu.
 let HS=null;
-function renderHS(){
-  const el=document.getElementById('hs');
-  if(HS==='missed'||HS==='unknown'){
-    el.innerHTML=`<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin:3px 0 4px">Buka kalender langsung dari layar utama HP, seperti aplikasi lain.</div><button class="btn" id="hs-go">Tambahkan ke layar utama</button></div>`;
-    document.getElementById('hs-go').onclick=()=>{try{tg.addToHomeScreen();}catch(e){toast('Tidak didukung di versi Telegram ini');}};
-  } else if(HS==='browser'){
-    el.innerHTML=`<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin-top:3px">Di Safari: ketuk <b>Bagikan</b> (kotak dengan panah ke atas), lalu <b>Tambahkan ke Layar Utama</b>. Di Chrome: menu ⋮ → <b>Tambahkan ke layar utama</b>.<br><span class="muted">Data keluarga dan pengingat Telegram hanya tersinkron bila kalender dibuka lewat Telegram (@${BOT}).</span></div></div>`;
-  } else el.innerHTML='';
+const tgVer=()=>tg&&tg.version?tg.version:'';
+function hsCard(full){
+  const can=tg&&typeof tg.addToHomeScreen==='function'&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0');
+  if(HS==='added') return full?`<div class="card" style="font-size:12.5px">✅ Kalender sudah ada di layar utama HP Anda.</div>`:'';
+  if(tg&&can&&HS!=='unsupported')
+    return `<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin:3px 0 4px">Buka kalender langsung dari layar utama HP, seperti aplikasi lain.</div><button class="btn" data-hs>Tambahkan ke layar utama</button>${full?'':`<button class="btn ghost" data-hs-hide>Nanti</button>`}</div>`;
+  if(tg) return full?`<div class="card" style="font-size:12.5px"><b>📱 Pasang di layar utama</b><br>Di Telegram: ketuk <b>⋯</b> (kanan atas) → <b>Add to Home Screen / Tambahkan ke Layar Utama</b>. Jika pilihan itu tidak ada, perbarui aplikasi Telegram.<div class="src">Telegram versi ${esc(tgVer()||'?')}</div></div>`:'';
+  if(HS==='browser') return `<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin-top:3px">Di Safari: ketuk <b>Bagikan</b> (kotak dengan panah ke atas), lalu <b>Tambahkan ke Layar Utama</b>. Di Chrome: menu ⋮ → <b>Tambahkan ke layar utama</b>.<br><span class="muted">Data keluarga dan pengingat Telegram hanya tersinkron bila kalender dibuka lewat Telegram (@${BOT}).</span></div></div>`;
+  return '';
 }
+function renderHS(){
+  const hidden=localStorage.getItem('hs-hide')==='1';
+  document.getElementById('hs').innerHTML=hidden?'':hsCard(false);
+  document.getElementById('hs2').innerHTML=hsCard(true)||'<div class="card" style="font-size:12.5px">Buka kalender lewat Telegram untuk memasangnya di layar utama.</div>';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-hs]')){try{tg.addToHomeScreen();}catch(err){toast('Gunakan menu ⋯ → Add to Home Screen');}}
+  if(e.target.closest('[data-hs-hide]')){localStorage.setItem('hs-hide','1');renderHS();}
+});
 function initHomeScreen(){
   if(tg){
-    if(tg.addToHomeScreen&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){
-      try{
-        tg.onEvent('homeScreenAdded',()=>{HS='added';renderHS();toast('Ditambahkan ke layar utama');});
-        tg.checkHomeScreenStatus(st=>{HS=st;renderHS();});
-      }catch(e){}
-    }
+    try{
+      tg.onEvent&&tg.onEvent('homeScreenAdded',()=>{HS='added';renderHS();toast('Ditambahkan ke layar utama');});
+      if(tg.checkHomeScreenStatus&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')) tg.checkHomeScreenStatus(st=>{HS=st;renderHS();});
+    }catch(e){}
   } else {
     const standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-    HS=standalone?'added':'browser'; renderHS();
+    HS=standalone?'added':'browser';
   }
+  renderHS(); // show right away; the status answer (if any) updates it
 }
 // telegram
 if(tg){
