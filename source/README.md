@@ -5,8 +5,9 @@ The website served by GitHub Pages is the repository root. It is generated from 
 | File | What it is |
 |---|---|
 | `gen.py` | Computes every day from 1 Dec 2026 to 31 Dec 2027 → `data.json`. Asserts against the printed Jan 2026 and Dec 2026 sheets. |
-| `guide.py` | Short explanations of each rerainan and what to prepare (used by the app and the bot). |
-| `template.html` | The Mini App UI. The placeholder `__DATA__` is replaced by `data.json`. |
+| `guide.py` | For each rerainan, in Indonesian, English, Russian and German: what it is, for whom, background, what to do (used by the app and the bot). |
+| `i18n.js` | All other app texts in the same 4 languages. Balinese terms are not translated. |
+| `template.html` | The Mini App UI. The placeholders `__DATA__` and `__I18N__` are replaced by `data.json` and `i18n.js`. |
 | `build.py` | Writes `index.html`, `data.json`, `rerainan-utama.ics` and `rerainan.ics` to the repository root. |
 | `diff.py` | Compares the 2027 rerainan with the reference app (kalenderbali.com). |
 

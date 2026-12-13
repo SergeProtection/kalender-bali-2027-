@@ -173,7 +173,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .gd{border-left:4px solid var(--red);background:#fff;padding:7px 9px;margin:6px 0;font-size:13px;line-height:1.4}
 .gd b{display:block;font:700 15px/1.2 var(--head);letter-spacing:.2px;margin-bottom:2px}
 .gd .pr{margin-top:4px;color:#333}
-.gd .pr::before{content:"Persiapan: ";font-weight:700}
+.gd .pr::before{content:attr(data-lbl) ": ";font-weight:700}
 .gd.nat{border-left-color:#111}
 .flag{font-size:12.5px;line-height:1.4;padding:6px 9px;margin:6px 0;border:1.5px dashed var(--warn);background:#fff8ef}
 .flag b{color:var(--warn)}
@@ -231,10 +231,29 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
 .toast.on{opacity:1}
 .month{font-size:23px}
 </style>
+<style>
+/* ---- v3: languages & learn ---- */
+.greet{position:relative}
+.langsel{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:1.5px solid var(--ink);background:#fff;font:700 11px var(--cond);padding:3px 4px;border-radius:3px;-webkit-appearance:none;appearance:none;text-align:center;min-width:38px}
+.gd details{margin-top:4px}
+.gd details summary{font-weight:700;color:var(--red);cursor:pointer;list-style:none;font-size:12.5px}
+.gd details summary::after{content:" ▾"}
+.gd details[open] summary::after{content:" ▴"}
+.gd .lb{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--soft);margin-top:6px}
+.gd .who{margin-top:4px;font-size:12.5px}
+.gd .who b{display:inline;font:700 12.5px var(--cond);color:var(--soft)}
+.learn h4{margin:14px 0 6px}
+.learn details.acc summary small{display:block;font:400 11.5px var(--cond);color:var(--soft);letter-spacing:0;margin-top:2px}
+.learn .lb{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--red);margin-top:8px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.langs button{border:1.5px solid var(--ink);background:#fff;font:700 13px var(--cond);padding:9px 6px}
+.langs button.on{background:#111;color:#fff}
+</style>
 </head>
 <body>
 <div class="frame"><div class="inner">
-  <div class="greet"><div class="aks">ᬒᬁᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</div><div class="lat">Om, Swastyastu</div></div>
+  <div class="greet"><div class="aks">ᬒᬁᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</div><div class="lat">Om, Swastyastu</div>
+    <select class="langsel" id="langsel" aria-label="Language"><option value="id">ID</option><option value="en">EN</option><option value="ru">RU</option><option value="de">DE</option></select></div>
 
   <!-- HARI INI -->
   <section class="view on" id="v-home"><div class="pad" id="hs" style="padding-bottom:0"></div><div class="pad" id="home"></div></section>
@@ -244,9 +263,9 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
     <div class="hdr">
       <div class="title">
         <div class="navrow">
-          <button class="nav" id="prev" aria-label="Bulan sebelumnya">‹</button>
+          <button class="nav" id="prev" data-i18n-aria="prev_m">‹</button>
           <div class="month" id="mtitle"></div>
-          <button class="nav" id="next" aria-label="Bulan berikutnya">›</button>
+          <button class="nav" id="next" data-i18n-aria="next_m">›</button>
         </div>
         <div class="meta"><div id="mleft"></div><div id="mright" style="text-align:right"></div></div>
       </div>
@@ -255,48 +274,45 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
     <div class="boxes" id="mboxes"></div>
     <div class="grid" id="grid"></div>
     <div class="sec"><div class="legend">
-      <span><i style="background:var(--red)"></i>Purnama</span><span><i style="background:#111"></i>Tilem</span>
-      <span><i style="background:var(--red);width:6px;height:6px"></i>Rerainan</span><span><i style="background:#111;width:6px;height:6px"></i>Kajeng Kliwon</span>
-      <span style="color:var(--red);font-weight:700">7</span><span>= penanggal/pangelong</span>
+      <span><i style="background:var(--red)"></i><span data-i18n="lg_pur"></span></span><span><i style="background:#111"></i><span data-i18n="lg_til"></span></span>
+      <span><i style="background:var(--red);width:6px;height:6px"></i><span data-i18n="lg_rr"></span></span><span><i style="background:#111;width:6px;height:6px"></i>Kajeng Kliwon</span>
+      <span style="color:var(--red);font-weight:700">7</span><span data-i18n="lg_num"></span>
     </div></div>
-    <div class="sec"><h3>Tgl. Rerainan / Hari Suci Hindu</h3><ol id="lrr"></ol></div>
+    <div class="sec"><h3 data-i18n="l_rr"></h3><ol id="lrr"></ol></div>
     <div class="cols2">
-      <div class="sec"><h3>Hari Libur, Cuti &amp; Fakultatif</h3><ol id="lhol"></ol></div>
-      <div class="sec"><h3>Tgl. Hari Peringatan</h3><ol id="lper"></ol></div>
+      <div class="sec"><h3 data-i18n="l_hol"></h3><ol id="lhol"></ol></div>
+      <div class="sec"><h3 data-i18n="l_per"></h3><ol id="lper"></ol></div>
     </div>
-    <div class="sec"><h3>Purnama &amp; Tilem</h3><ol id="lpt"></ol></div>
+    <div class="sec"><h3 data-i18n="l_pt"></h3><ol id="lpt"></ol></div>
     <div class="prayer"><span class="tag">Doa Paramasanthi</span>
       <div class="aks">ᬒᬁᬰᬵᬦ᭄ᬢᬶᬄᬰᬵᬦ᭄ᬢᬶᬄᬰᬵᬦ᭄ᬢᬶᬄᬑᬁ</div>
       <div class="lat">Oṁ, Śāntiḥ, Śāntiḥ, Śāntiḥ, Oṁ</div>
-      <div class="sub">Semoga senantiasa dalam damai atas karunia Hyang Widhi</div></div>
+      <div class="sub" data-i18n="paramasanthi"></div></div>
   </section>
 
   <!-- CARI -->
   <section class="view" id="v-find"><div class="pad">
-    <div class="seg"><button data-m="dew" class="on">Hari baik upacara</button><button data-m="q">Cari tanggal</button></div>
+    <div class="seg"><button data-m="dew" class="on" data-i18n="seg_dew"></button><button data-m="q" data-i18n="seg_q"></button></div>
     <div id="find-dew">
       <div class="hscroll" id="cer"></div>
       <div class="form">
-        <div><label for="f-from">Dari</label><input type="date" id="f-from"></div>
-        <div><label for="f-to">Sampai</label><input type="date" id="f-to"></div>
+        <div><label for="f-from" data-i18n="from"></label><input type="date" id="f-from"></div>
+        <div><label for="f-to" data-i18n="to"></label><input type="date" id="f-to"></div>
       </div>
-      <label class="ck"><input type="checkbox" id="f-wk"> Hanya Sabtu, Minggu &amp; hari libur (agar keluarga bisa hadir)</label>
-      <label class="ck"><input type="checkbox" id="f-star"> Hanya hari bertanda ★ (faktor pendukung lebih banyak)</label>
+      <label class="ck"><input type="checkbox" id="f-wk"> <span data-i18n="only_wk"></span></label>
+      <label class="ck"><input type="checkbox" id="f-star"> <span data-i18n="only_star"></span></label>
       <div id="dew-info"></div>
       <div class="res" id="dew-res"></div>
     </div>
     <div id="find-q" style="display:none">
       <div class="form">
-        <div class="full"><label for="q-t">Nama rerainan (mis. Tumpek, Purnama Kapat)</label><input type="search" id="q-t" placeholder="Ketik untuk mencari…" autocomplete="off"></div>
+        <div class="full"><label for="q-t" data-i18n="q_label"></label><input type="search" id="q-t" data-i18n-ph="q_ph" autocomplete="off"></div>
         <div><label for="q-s">Saptawara</label><select id="q-s"></select></div>
         <div><label for="q-p">Pancawara</label><select id="q-p"></select></div>
         <div><label for="q-w">Wuku</label><select id="q-w"></select></div>
         <div><label for="q-ss">Sasih</label><select id="q-ss"></select></div>
         <div><label for="q-tr">Triwara</label><select id="q-tr"></select></div>
-        <div><label for="q-x">Lainnya</label><select id="q-x">
-          <option value="">Semua hari</option><option value="pur">Purnama</option><option value="til">Tilem</option>
-          <option value="kk">Kajeng Kliwon</option><option value="pg">Penanggal (bulan terang)</option><option value="pl">Pangelong (bulan gelap)</option>
-          <option value="hol">Hari libur nasional</option></select></div>
+        <div><label for="q-x" data-i18n="q_other"></label><select id="q-x"></select></div>
       </div>
       <div class="res" id="q-res"></div>
     </div>
@@ -305,8 +321,8 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
   <!-- RERAINAN -->
   <section class="view" id="v-rr">
     <div class="pad" style="padding-bottom:0">
-      <div class="card"><b>📅 Masukkan ke kalender HP</b><div class="muted" style="font-size:12.5px;margin:3px 0 4px">Dengan pengingat pukul 18.00 sehari sebelumnya. Buka tautan lalu pilih “Tambahkan”.</div>
-        <a class="btn" href="rerainan-utama.ics" data-ext>Rerainan utama</a><a class="btn ghost" href="rerainan.ics" data-ext>Semua rerainan</a></div>
+      <div class="card"><b data-i18n="ics_title"></b><div class="muted" style="font-size:12.5px;margin:3px 0 4px" data-i18n="ics_text"></div>
+        <a class="btn" href="rerainan-utama.ics" data-ext data-i18n="ics_main"></a><a class="btn ghost" href="rerainan.ics" data-ext data-i18n="ics_all"></a></div>
     </div>
     <div class="filters" id="filters"></div>
     <div class="yl" id="ylist"></div>
@@ -314,58 +330,63 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
 
   <!-- SAYA -->
   <section class="view" id="v-me"><div class="pad" id="me">
-    <div class="h2">Keluarga &amp; Otonan</div>
+    <div class="h2" data-i18n="fam_h"></div>
+    <div class="muted" style="font-size:12.5px;margin-bottom:4px" data-i18n="fam_explain"></div>
     <div id="fam"></div>
     <div class="form" style="margin-top:8px">
-      <div><label for="p-n">Nama</label><input id="p-n" placeholder="mis. Putu" maxlength="24"></div>
-      <div><label for="p-d">Tanggal lahir</label><input type="date" id="p-d" min="1900-01-01" max="2027-12-31"></div>
+      <div><label for="p-n" data-i18n="p_name"></label><input id="p-n" data-i18n-ph="p_name_ph" maxlength="24"></div>
+      <div><label for="p-d" data-i18n="p_birth"></label><input type="date" id="p-d" min="1900-01-01" max="2027-12-31"></div>
     </div>
-    <button class="btn" id="p-add">＋ Tambah anggota keluarga</button>
+    <button class="btn" id="p-add" data-i18n="p_add"></button>
     <div id="p-prev"></div>
 
-    <div class="h3">🔔 Pengingat lewat Telegram</div>
+    <div class="h3" data-i18n="rem_h"></div>
     <div class="card">
-      <div style="font-size:12.5px;margin-bottom:4px">Bot mengirim pesan untuk hari-hari yang dipilih:</div>
-      <label class="ck"><input type="checkbox" data-c="u" checked> Rerainan utama (Galungan, Kuningan, Nyepi, Saraswati, Pagerwesi, Siwaratri…)</label>
-      <label class="ck"><input type="checkbox" data-c="p" checked> Purnama &amp; Tilem</label>
-      <label class="ck"><input type="checkbox" data-c="k" checked> Kajeng Kliwon</label>
-      <label class="ck"><input type="checkbox" data-c="t"> Tumpek</label>
-      <label class="ck"><input type="checkbox" data-c="b"> Buda Wage, Buda Kliwon, Anggara Kasih, Bhatara Sri</label>
-      <label class="ck"><input type="checkbox" data-c="o" checked> Otonan anggota keluarga di atas</label>
-      <div style="font-size:12.5px;margin:8px 0 2px">Waktu pengiriman (WITA):</div>
-      <label class="ck"><input type="checkbox" data-t="s" checked> Sehari sebelumnya, pukul 18.00 (untuk persiapan)</label>
-      <label class="ck"><input type="checkbox" data-t="p" checked> Pada harinya, pukul 05.30</label>
-      <button class="btn redb" id="rem-go">Aktifkan pengingat di bot</button>
-      <div class="src">Tombol ini membuka chat bot. Ketuk <b>Mulai/Start</b> bila diminta. Ubah atau hentikan kapan saja dengan /pengingat atau /stop.</div>
+      <div style="font-size:12.5px;margin-bottom:4px" data-i18n="rem_intro"></div>
+      <label class="ck"><input type="checkbox" data-c="u" checked> <span data-i18n="rem_u"></span></label>
+      <label class="ck"><input type="checkbox" data-c="p" checked> <span data-i18n="rem_p"></span></label>
+      <label class="ck"><input type="checkbox" data-c="k" checked> <span data-i18n="rem_k"></span></label>
+      <label class="ck"><input type="checkbox" data-c="t"> <span data-i18n="rem_t"></span></label>
+      <label class="ck"><input type="checkbox" data-c="b"> <span data-i18n="rem_b"></span></label>
+      <label class="ck"><input type="checkbox" data-c="o" checked> <span data-i18n="rem_o"></span></label>
+      <div style="font-size:12.5px;margin:8px 0 2px" data-i18n="rem_when"></div>
+      <label class="ck"><input type="checkbox" data-t="s" checked> <span data-i18n="rem_s"></span></label>
+      <label class="ck"><input type="checkbox" data-t="p" checked> <span data-i18n="rem_pm"></span></label>
+      <button class="btn redb" id="rem-go" data-i18n="rem_go"></button>
+      <div class="src" data-i18n="rem_note"></div>
     </div>
 
-    <div class="h3">📱 Layar utama</div>
+    <div class="h3" data-i18n="lang_h"></div>
+    <div class="langs" id="langs"></div>
+
+    <div class="h3" data-i18n="hs_h"></div>
     <div id="hs2"></div>
-    <div class="h3">🙏 Panduan Sembahyang</div>
-    <details class="acc"><summary>Puja Trisandhya</summary><div class="bd">
-      Dilakukan tiga kali sehari: pagi (± 06.00), siang (± 12.00) dan sore (± 18.00). Bait pertama adalah mantra Gayatri:
+
+    <div class="h3" data-i18n="pray_h"></div>
+    <details class="acc"><summary data-i18n="tri_sum"></summary><div class="bd">
+      <span data-i18n="tri_text"></span>
       <div class="mantra">Om bhūr bhuvaḥ svaḥ, tat savitur vareṇyaṁ, bhargo devasya dhīmahi, dhiyo yo naḥ pracodayāt.</div>
-      <span class="muted">Artinya: kami memuja kecemerlangan Hyang Widhi, semoga Beliau menerangi pikiran kami.</span>
+      <span class="muted" data-i18n="tri_mean"></span>
     </div></details>
-    <details class="acc"><summary>Kramaning Sembah (urutan sembahyang)</summary><div class="bd">
-      <div class="step"><b>1. Sembah puyung (tangan kosong)</b><div class="mantra">Om ātma tattvātmā śuddha mām svāhā</div></div>
-      <div class="step"><b>2. Dengan bunga, kepada Hyang Widhi sebagai Sang Hyang Āditya (Surya)</b><div class="mantra">Om ādityasya paraṁ jyoti, rakta teja namo'stu te, śveta paṅkaja madhyastha, bhāskarāya namo'stu te</div></div>
-      <div class="step"><b>3. Dengan kwangen/bunga, kepada Ista Dewata</b><div class="mantra">Om namo devāya adhiṣṭhānāya, sarva vyāpi vai śivāya, padmāsana eka pratiṣṭhāya, ardhanareśvaryai namo namaḥ</div></div>
-      <div class="step"><b>4. Dengan kwangen/bunga, memohon waranugraha</b><div class="mantra">Om anugraha manoharaṁ, deva dattānugrahaka, arcanaṁ sarva pūjanaṁ, namaḥ sarvānugrahaka. Om deva devī mahāsiddhi, yajñāṅga nirmalātmaka, lakṣmī siddhiśca dīrghāyuḥ, nirvighna sukha vṛddhiśca</div></div>
-      <div class="step"><b>5. Sembah puyung penutup</b><div class="mantra">Om deva sūkṣma paramācintyāya namaḥ svāhā</div></div>
-      <div class="src">Setelah sembahyang: nunas tirta (diperciki tiga kali, diminum tiga kali, diraup tiga kali) dan bija. Teks mantra dapat sedikit berbeda menurut sumber dan daerah.</div>
+    <details class="acc"><summary data-i18n="krama_sum"></summary><div class="bd">
+      <div class="step"><b data-i18n="krama_1"></b><div class="mantra">Om ātma tattvātmā śuddha mām svāhā</div></div>
+      <div class="step"><b data-i18n="krama_2"></b><div class="mantra">Om ādityasya paraṁ jyoti, rakta teja namo'stu te, śveta paṅkaja madhyastha, bhāskarāya namo'stu te</div></div>
+      <div class="step"><b data-i18n="krama_3"></b><div class="mantra">Om namo devāya adhiṣṭhānāya, sarva vyāpi vai śivāya, padmāsana eka pratiṣṭhāya, ardhanareśvaryai namo namaḥ</div></div>
+      <div class="step"><b data-i18n="krama_4"></b><div class="mantra">Om anugraha manoharaṁ, deva dattānugrahaka, arcanaṁ sarva pūjanaṁ, namaḥ sarvānugrahaka. Om deva devī mahāsiddhi, yajñāṅga nirmalātmaka, lakṣmī siddhiśca dīrghāyuḥ, nirvighna sukha vṛddhiśca</div></div>
+      <div class="step"><b data-i18n="krama_5"></b><div class="mantra">Om deva sūkṣma paramācintyāya namaḥ svāhā</div></div>
+      <div class="src" data-i18n="krama_note"></div>
     </div></details>
-    <details class="acc"><summary>Ingkel: kegiatan yang dihindari tiap wuku</summary><div class="bd" id="ingkel-info"></div></details>
-    <div class="note">Data: Desember 2026 – Desember 2027. Perhitungan wewaran, sasih dan rerainan diperiksa terhadap kalender Bali cetak dan kalenderbali.com. Untuk dewasa upacara yang pasti, mohon petunjuk sulinggih atau pemangku setempat.</div>
+    <details class="acc"><summary data-i18n="ingkel_sum"></summary><div class="bd" id="ingkel-info"></div></details>
+    <div class="note"><span data-i18n="foot_note"></span> <span data-i18n="translated_note"></span></div>
   </div></section>
 </div></div>
 
 <nav class="tabs">
-  <button data-v="v-home" class="on"><span class="ic">☀</span>Hari ini</button>
-  <button data-v="v-cal"><span class="ic">▦</span>Kalender</button>
-  <button data-v="v-find"><span class="ic">⌕</span>Cari</button>
-  <button data-v="v-rr"><span class="ic">✿</span>Rerainan</button>
-  <button data-v="v-me"><span class="ic">♡</span>Saya</button>
+  <button data-v="v-home" class="on"><span class="ic">☀</span><span data-i18n="tab_home"></span></button>
+  <button data-v="v-cal"><span class="ic">▦</span><span data-i18n="tab_cal"></span></button>
+  <button data-v="v-find"><span class="ic">⌕</span><span data-i18n="tab_find"></span></button>
+  <button data-v="v-rr"><span class="ic">✿</span><span data-i18n="tab_rr"></span></button>
+  <button data-v="v-me"><span class="ic">♡</span><span data-i18n="tab_me"></span></button>
 </nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
@@ -373,7 +394,20 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
 
 <script>
 const DATA = __DATA__;
+__I18N__
 const BOT = 'AksaraBaliBot';
+const LANGS = ['id','en','ru','de'];
+const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
+function detectLang(){
+  const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'id').toLowerCase().slice(0,2);
+  return c==='id'||c==='ms'?'id':c==='ru'||c==='uk'||c==='be'?'ru':c==='de'?'de':'en';
+}
+let LANG=localStorage.getItem('lang')||detectLang();
+if(!LANGS.includes(LANG)) LANG='id';
+const LI=()=>LANGS.indexOf(LANG);
+function t(k,...a){const e=I18N[k];let s=e?(e[LI()]||e[0]):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v);});return s;}
+const LOC={id:'id-ID',en:'en-GB',ru:'ru-RU',de:'de-DE'};
+
 const N = Object.assign({}, DATA.names, {
   bulan:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],
   gatsu:["Ichi Gatsu","Ni Gatsu","San Gatsu","Shi Gatsu","Go Gatsu","Roku Gatsu","Shichi Gatsu","Hachi Gatsu","Ku Gatsu","Jū Gatsu","Jūichi Gatsu","Jūni Gatsu"],
@@ -387,24 +421,28 @@ const N = Object.assign({}, DATA.names, {
 });
 const SASIH_ALL=["Kasa","Karo","Ketiga","Kapat","Kelima","Kenam","Kepitu","Kewulu","Kesanga","Kedasa","Jiyestha","Mala Jiyestha","Sadha"];
 const TRI_SHORT=["Pasah","G.Tegeh","Kajeng"];
-const INGKEL_OBJ={Wong:"manusia",Sato:"binatang berkaki empat",Mina:"ikan",Manuk:"burung dan unggas",Taru:"pohon dan kayu",Buku:"tanaman beruas (bambu, tebu, dll.)"};
 const days=DATA.days, byDate={}, idxOf={}; days.forEach((d,i)=>{byDate[d.d]=d;idxOf[d.d]=i;});
-const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
 const pad=n=>String(n).padStart(2,'0');
 const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const haptic=()=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}};
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200);}
+function toast(s){const e=document.getElementById('toast');e.textContent=s;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200);}
 function localToday(){const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,n.getDate());}
 const TODAY=localToday();
 const dOf=k=>new Date(k+'T00:00:00');
-const addDays=(k,n)=>{const t=dOf(k);t.setDate(t.getDate()+n);return iso(t.getFullYear(),t.getMonth()+1,t.getDate());};
+const addDays=(k,n)=>{const x=dOf(k);x.setDate(x.getDate()+n);return iso(x.getFullYear(),x.getMonth()+1,x.getDate());};
 const diffDays=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
-function fmt(k,o={}){const t=dOf(k);return `${o.long?N.hari[t.getDay()]+', ':o.short?N.hari[t.getDay()].slice(0,3)+', ':''}${t.getDate()} ${o.mshort?N.bulan[t.getMonth()].slice(0,3):N.bulan[t.getMonth()]}${o.noy?'':' '+t.getFullYear()}`;}
-// the day used as "today" for lists: clamp into data range
+// dates in the chosen language (Intl handles grammar, e.g. Russian genitive months)
+function fmt(k,o={}){
+  const opt={day:'numeric',month:o.mshort?'short':'long'};
+  if(!o.noy) opt.year='numeric';
+  if(o.long) opt.weekday='long'; else if(o.short) opt.weekday='short';
+  return new Intl.DateTimeFormat(LOC[LANG],opt).format(dOf(k));
+}
+const wdName=(k,form='long')=>new Intl.DateTimeFormat(LOC[LANG],{weekday:form}).format(dOf(k));
+const monthName=m=>{const s=new Intl.DateTimeFormat(LOC[LANG],{month:'long'}).format(new Date(2027,m,1));return s.charAt(0).toUpperCase()+s.slice(1);};
 const BASE = TODAY<DATA.first?DATA.first:TODAY>DATA.last?DATA.last:TODAY;
 
-// months available
 const MONTHS=[];{let y=+DATA.first.slice(0,4),m=+DATA.first.slice(5,7)-1;const ly=+DATA.last.slice(0,4),lm=+DATA.last.slice(5,7)-1;while(y<ly||(y===ly&&m<=lm)){MONTHS.push([y,m]);m++;if(m>11){m=0;y++;}}}
 let mi=Math.max(0,MONTHS.findIndex(([y,m])=>y===+BASE.slice(0,4)&&m===+BASE.slice(5,7)-1));
 
@@ -415,10 +453,9 @@ const isUncal=d=>d.pw>=73&&d.pw<=108;           // Galungan .. Buda Kliwon Pegat
 const ingkel=d=>N.ingkel[d.wuku%6];
 const isKK=d=>d.t===2&&d.p===4;
 function isRed(d){return d.s===0||!!d.hol}
-function guideFor(name){return DATA.guide.find(g=>name.startsWith(g[0]));}
+function guideFor(name){return DATA.guide.find(g=>name.startsWith(g.k));}
+const G=(g,f)=>(g[LANG]&&g[LANG][f])||g.id[f]||'';
 const MAJOR=/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak)/;
-const CAT={u:/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak|Sugihan|Penampahan|Penyekeban|Penyajaan|Umanis Galungan|Banyu Pinaruh|Buda Kliwon Pegatwakan)/,
-  p:/^(Purnama|Tilem)/,k:/^Kajeng Kliwon/,t:/^Tumpek/,b:/^(Buda |Anggara Kasih|Hari Bhatara Sri)/};
 function pawOf(k){const n=Math.round((Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-Date.UTC(2026,11,6))/864e5);return(((n+35)%210)+210)%210;}
 function nextOton(birth,from){const n=diffDays(birth,from);if(n<=0)return birth;const r=n%210;return r===0?from:addDays(from,210-r);}
 
@@ -431,77 +468,73 @@ const store={
 };
 let FAMILY=[];
 
-// ================= HARI INI =================
-function evList(d){
-  const out=[];
-  if(d.hol) out.push({t:d.hol,c:'nat'});
-  if(d.cuti) out.push({t:d.cuti,c:'nat'});
-  d.rr.forEach(t=>out.push({t,c:''}));
-  if(d.fak) d.fak.forEach(f=>out.push({t:'Hari Fakultatif: '+f,c:'nat'}));
-  if(d.per) out.push({t:d.per,c:'nat'});
-  return out;
+// ================= guide / flags =================
+function guideBlock(name,open){
+  const g=guideFor(name);
+  if(!g) return `<div class="gd"><b>${esc(name)}</b></div>`;
+  const w=G(g,'w'), b=G(g,'b'), p=G(g,'p');
+  return `<div class="gd"><b>${esc(name)}</b>${esc(G(g,'m'))}
+    ${w?`<div class="who"><b>${t('g_who')}:</b> ${esc(w)}</div>`:''}
+    ${p?`<div class="pr" data-lbl="${t('g_prep')}">${esc(p)}</div>`:''}
+    ${b?`<details${open?' open':''}><summary>${t('g_bg')}</summary>${esc(b)}</details>`:''}</div>`;
 }
-function guideHTML(d){
+function guideHTML(d,open){
   let h='';
-  d.rr.forEach(t=>{const g=guideFor(t);h+=`<div class="gd"><b>${esc(t)}</b>${g?esc(g[1])+(g[2]?`<div class="pr">${esc(g[2])}</div>`:''):''}</div>`;});
-  if(d.hol) h+=`<div class="gd nat"><b>${esc(d.hol)}</b>Hari libur nasional</div>`;
-  if(d.cuti) h+=`<div class="gd nat"><b>${esc(d.cuti)}</b>Cuti bersama</div>`;
+  d.rr.forEach(n=>{h+=guideBlock(n,open);});
+  if(d.hol) h+=`<div class="gd nat"><b>${esc(d.hol)}</b>${t('nat_holiday')}</div>`;
+  if(d.cuti) h+=`<div class="gd nat"><b>${esc(d.cuti)}</b>${t('cuti')}</div>`;
   return h;
 }
 function flagsHTML(d){
   let h='';
   if(isUncal(d)){const end=days.slice(idxOf[d.d]).find(x=>x.pw===108);
-    h+=`<div class="flag"><b>Masa Uncal Balung</b>${end?' (sampai '+fmt(end.d,{noy:1})+')':''}: umat dianjurkan menunda yadnya besar kecuali yang tidak dapat ditunda.</div>`;}
-  if(RANGDA_TIGA.has(d.wuku)) h+=`<div class="flag"><b>Rangda Tiga</b> (wuku ${N.wuku[d.wuku]}): tidak baik untuk pawiwahan.</div>`;
-  const ik=ingkel(d); h+=`<div class="flag" style="border-color:#bdb39c;background:#fff"><b style="color:var(--ink)">Ingkel ${ik}</b>: minggu ini kurang baik memulai kegiatan yang berkaitan dengan ${INGKEL_OBJ[ik]}.</div>`;
+    h+=`<div class="flag">${t('f_uncal',end?t('f_until',fmt(end.d,{noy:1})):'')}</div>`;}
+  if(RANGDA_TIGA.has(d.wuku)) h+=`<div class="flag">${t('f_rangda',N.wuku[d.wuku])}</div>`;
+  const ik=ingkel(d); h+=`<div class="flag" style="border-color:#bdb39c;background:#fff">${t('f_ingkel',ik,t('ing_'+ik))}</div>`;
   return h;
 }
+
+// ================= HARI INI =================
 function upcoming(){
   const from=idxOf[BASE], out=[];
   const find=(label,pred)=>{for(let i=from;i<days.length;i++){if(pred(days[i])){out.push({label:typeof label==='function'?label(days[i]):label,d:days[i].d});return;}}};
   [['Hari Raya Galungan',/^Hari Raya Galungan/],['Hari Raya Kuningan',/^Hari Raya Kuningan/],['Hari Raya Nyepi',/^Hari Raya Nyepi/],
    ['Hari Siwaratri',/^Hari Siwaratri/],['Hari Saraswati',/^Hari Saraswati/],['Hari Raya Pagerwesi',/^Hari Raya Pagerwesi/]]
-   .forEach(([l,re])=>find(l,d=>d.rr.some(t=>re.test(t))));
+   .forEach(([l,re])=>find(l,d=>d.rr.some(x=>re.test(x))));
   find(d=>'Purnama Sasih '+d.sas,d=>d.pur);
   find(d=>'Tilem Sasih '+d.sas,d=>d.til);
-  find(d=>d.rr.find(t=>/^Kajeng Kliwon/.test(t)),isKK);
-  find(d=>d.rr.find(t=>/^Tumpek|Kuningan/.test(t))||'Tumpek',d=>d.s===6&&d.p===4);
-  FAMILY.forEach(p=>{const k=nextOton(p.b,BASE);out.push({label:'Otonan '+p.n,d:k,oton:1});});
+  find(d=>d.rr.find(x=>/^Kajeng Kliwon/.test(x)),isKK);
+  find(d=>d.rr.find(x=>/^Tumpek|Kuningan/.test(x))||'Tumpek',d=>d.s===6&&d.p===4);
+  FAMILY.forEach(p=>{const k=nextOton(p.b,BASE);out.push({label:t('oton_of',p.n),d:k,oton:1});});
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 function renderHome(){
-  const d=byDate[BASE], t=dOf(BASE);
-  const outside=TODAY!==BASE;
+  const d=byDate[BASE], dt0=dOf(BASE);
   let h='';
-  if(outside) h+=`<div class="flag">Tanggal hari ini berada di luar jangkauan data (Des 2026 – Des 2027). Ditampilkan: ${fmt(BASE)}.</div>`;
-  h+=`<div class="card${d.rr.length||d.hol?' red':''}"><div class="today-top"><div class="today-num${isRed(d)?' red':''}">${t.getDate()}</div>
-    <div class="today-h"><div class="a">${N.hari[d.s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()}</div>
+  if(TODAY!==BASE) h+=`<div class="flag">${t('out_of_range',fmt(BASE))}</div>`;
+  h+=`<div class="card${d.rr.length||d.hol?' red':''}"><div class="today-top"><div class="today-num${isRed(d)?' red':''}">${dt0.getDate()}</div>
+    <div class="today-h"><div class="a">${fmt(BASE,{long:1})}</div>
     ${N.sapta[d.s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}<br>
     Sasih ${d.sas} · ${d.pg} ${d.tt} · Saka ${d.saka}</div></div>
-    <div style="margin-top:6px">${d.pur?'<span class="chip r">● Purnama</span>':''}${d.til?'<span class="chip k">● Tilem</span>':''}${isKK(d)?'<span class="chip k">Kajeng Kliwon</span>':''}
+    <div style="margin-top:6px">${d.pur?`<span class="chip r">● ${t('lg_pur')}</span>`:''}${d.til?`<span class="chip k">● ${t('lg_til')}</span>`:''}${isKK(d)?'<span class="chip k">Kajeng Kliwon</span>':''}
     <span class="chip">${N.tri[d.t]}</span><span class="chip">Urip ${d.u[0]+d.u[1]}</span><span class="chip">Lintang ${N.lintang[d.l]}</span></div>
-    ${guideHTML(d)||'<div class="muted" style="font-size:12.5px;margin-top:6px">Tidak ada rerainan khusus hari ini. Canang dan sembahyang Trisandhya tetap dilaksanakan.</div>'}
+    ${guideHTML(d)||`<div class="muted" style="font-size:12.5px;margin-top:6px">${t('no_rr_today')}</div>`}
     ${flagsHTML(d)}
-    <button class="btn ghost" data-open="${d.d}" style="margin-top:6px">Detail lengkap hari ini</button>
+    <button class="btn ghost" data-open="${d.d}" style="margin-top:6px">${t('day_details')}</button>
   </div>`;
-  // tomorrow
   const tm=byDate[addDays(BASE,1)];
-  if(tm&&(tm.rr.length||tm.hol)){h+=`<div class="h3">Besok · ${fmt(tm.d,{long:1,noy:1})}</div>${guideHTML(tm)}`;}
-  // countdowns
-  h+=`<div class="h3">Hari suci berikutnya</div><div class="card">`;
+  if(tm&&(tm.rr.length||tm.hol)){h+=`<div class="h3">${t('tomorrow')} · ${fmt(tm.d,{long:1,noy:1})}</div>${guideHTML(tm)}`;}
+  h+=`<div class="h3">${t('next_holy')}</div><div class="card">`;
   upcoming().forEach(u=>{const n=diffDays(BASE,u.d);
-    h+=`<div class="cd" data-open="${u.d}"><div class="n">${u.oton?'🎂 ':''}${esc(u.label)}</div><div class="c${n===0?' now':''}">${n===0?'HARI INI':n}${n?'<small>hari lagi</small>':''}</div><div class="dd">${fmt(u.d,{long:1})}</div></div>`;});
-  if(!FAMILY.length) h+=`<div class="empty-note">Tambahkan tanggal lahir keluarga di tab <b>Saya</b> untuk melihat otonan di sini.</div>`;
-  h+=`</div>`;
-  // agenda
-  h+=`<div class="h3">14 hari ke depan</div><div class="card">`;
+    h+=`<div class="cd" data-open="${u.d}"><div class="n">${u.oton?'🎂 ':''}${esc(u.label)}</div><div class="c${n===0?' now':''}">${n===0?t('today_caps'):n}${n?`<small>${t('days_left')}</small>`:''}</div><div class="dd">${fmt(u.d,{long:1})}</div></div>`;});
+  if(!FAMILY.length) h+=`<div class="empty-note">${t('add_family_hint')}</div>`;
+  h+=`</div><div class="h3">${t('next14')}</div><div class="card">`;
   let any=0;
   for(let i=1;i<=14;i++){const k=addDays(BASE,i), x=byDate[k]; if(!x) break;
     const items=[...x.rr, x.hol, x.cuti].filter(Boolean); if(!items.length) continue; any=1;
-    h+=`<div class="ag${isRed(x)||x.rr.some(t=>MAJOR.test(t))?' red':''}" data-open="${k}"><span class="d">${fmt(k,{short:1,noy:1,mshort:1})}</span><span>${esc(items.join(' · '))}</span></div>`;}
-  if(!any) h+='<div class="empty-note">Tidak ada rerainan dalam 14 hari ke depan.</div>';
-  h+=`</div>`;
-  h+=`<div class="card"><b>🔔 Ingin diingatkan?</b><div style="font-size:12.5px;margin:3px 0">Bot dapat mengirim pengingat sehari sebelumnya dan pada pagi harinya.</div><button class="btn redb" data-go="v-me">Atur pengingat</button></div>`;
+    h+=`<div class="ag${isRed(x)||x.rr.some(r=>MAJOR.test(r))?' red':''}" data-open="${k}"><span class="d">${fmt(k,{short:1,noy:1,mshort:1})}</span><span>${esc(items.join(' · '))}</span></div>`;}
+  if(!any) h+=`<div class="empty-note">${t('none14')}</div>`;
+  h+=`</div><div class="card"><b>${t('remind_q')}</b><div style="font-size:12.5px;margin:3px 0">${t('remind_q2')}</div><button class="btn redb" data-go="v-me">${t('remind_set')}</button></div>`;
   document.getElementById('home').innerHTML=h;
 }
 
@@ -514,14 +547,14 @@ function renderMonth(){
   const [y,m]=MONTHS[mi];
   const first=new Date(y,m,1), nd=new Date(y,m+1,0).getDate(), off=first.getDay();
   const pre=`${y}-${pad(m+1)}-`, ms=days.filter(d=>d.d.startsWith(pre));
-  document.getElementById('mtitle').textContent=`${N.bulan[m]} ${y}`;
+  document.getElementById('mtitle').textContent=`${monthName(m)} ${y}`;
   document.getElementById('prev').style.visibility=mi>0?'visible':'hidden';
   document.getElementById('next').style.visibility=mi<MONTHS.length-1?'visible':'hidden';
   const hm=uniq(ms.map(d=>N.hijri[d.hj[1]-1]));
   document.getElementById('mleft').innerHTML=`${hm.join(' – ')}<br>Tahun Jawa ${uniq(ms.map(jawaYear)).join('–')} · Arab ${uniq(ms.map(d=>d.hj[2])).join('–')} H`;
   document.getElementById('mright').innerHTML=`Rasi:<br>${uniq(ms.map(d=>d.rs[0])).join(' – ')}`;
   const sakas=uniq(ms.map(d=>d.saka));
-  document.getElementById('msaka').innerHTML=`<b>SAKA : ${sakas.join(' / ')}</b><div class="s2">Sasih ${uniq(ms.map(d=>d.sas)).join(' – ')}${sakas.length>1?'<br>Nyepi 8 Maret':''}</div>`;
+  document.getElementById('msaka').innerHTML=`<b>SAKA : ${sakas.join(' / ')}</b><div class="s2">Sasih ${uniq(ms.map(d=>d.sas)).join(' – ')}${sakas.length>1?'<br>Nyepi '+fmt('2027-03-08',{noy:1}):''}</div>`;
   const cm=uniq(ms.map(d=>(d.cn[2]?'Lun ':'')+N.hok[d.cn[1]-1]));
   document.getElementById('mboxes').innerHTML=
     `<div><b>${cm.join(' · ').toUpperCase()}</b>${uniq(ms.map(hokYear)).join(' / ')}</div>`+
@@ -545,7 +578,7 @@ function renderMonth(){
       const dn=w*7+r-off+1;
       if(dn<1||dn>nd){h+='<div class="c day empty"></div>';continue;}
       const k=iso(y,m+1,dn), d=byDate[k];
-      const kk=isKK(d), hasRR=d.rr.some(t=>!/^Kajeng Kliwon|^Purnama|^Tilem/.test(t));
+      const kk=isKK(d), hasRR=d.rr.some(x=>!/^Kajeng Kliwon|^Purnama|^Tilem/.test(x));
       h+=`<div class="c day${isRed(d)?' red':''}${k===TODAY?' today':''}" data-d="${k}">
         <div class="t1"><span>${TRI_SHORT[d.t]}</span><span class="full">${N.jejepan[d.j]}</span></div>
         <div class="t2"><span class="full">${N.sad[d.sd]}</span><span>${N.panca[d.p]}</span></div>
@@ -561,54 +594,55 @@ function renderMonth(){
   h+='<div class="c ingk">INGKEL</div>';
   for(let w=0;w<weeks;w++) h+=`<div class="c ingk">${ingkel(repDay(w)).toUpperCase()}</div>`;
   g.innerHTML=h;
-  const li=(d,t,red)=>`<li class="${red?'red':''}" data-d="${d.d}"><span class="n">${+d.d.slice(8)}.</span><span>${esc(t)}</span></li>`;
-  document.getElementById('lrr').innerHTML=ms.filter(d=>d.rr.length).map(d=>li(d,d.rr.join(' · '),d.rr.some(t=>/Galungan|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri/.test(t)))).join('')||'<li>—</li>';
-  document.getElementById('lhol').innerHTML=ms.filter(d=>d.hol||d.cuti||d.fak).map(d=>li(d,[d.hol,d.cuti,d.fak?'Fakultatif: '+d.fak.join(', '):''].filter(Boolean).join(' · '),!!d.hol)).join('')||'<li>—</li>';
+  const li=(d,s,red)=>`<li class="${red?'red':''}" data-d="${d.d}"><span class="n">${+d.d.slice(8)}.</span><span>${esc(s)}</span></li>`;
+  document.getElementById('lrr').innerHTML=ms.filter(d=>d.rr.length).map(d=>li(d,d.rr.join(' · '),d.rr.some(x=>/Galungan|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri/.test(x)))).join('')||'<li>—</li>';
+  document.getElementById('lhol').innerHTML=ms.filter(d=>d.hol||d.cuti||d.fak).map(d=>li(d,[d.hol,d.cuti,d.fak?t('fak_short')+': '+d.fak.join(', '):''].filter(Boolean).join(' · '),!!d.hol)).join('')||'<li>—</li>';
   document.getElementById('lper').innerHTML=ms.filter(d=>d.per).map(d=>li(d,d.per,false)).join('')||'<li>—</li>';
-  document.getElementById('lpt').innerHTML=ms.filter(d=>d.pur||d.til).map(d=>li(d,(d.pur?'Purnama':'Tilem')+' Sasih '+d.sas+(d.ng?' (ngunaratri '+d.tt+')':''),d.pur)).join('');
+  document.getElementById('lpt').innerHTML=ms.filter(d=>d.pur||d.til).map(d=>li(d,(d.pur?'Purnama':'Tilem')+' Sasih '+d.sas+(d.ng?' ('+t('ngunaratri')+' '+d.tt+')':''),d.pur)).join('');
 }
 function kv(rows){return '<div class="kv">'+rows.map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('')+'</div>'}
 function shareText(d){
-  const t=dOf(d.d);
-  return `${N.hari[d.s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()} — ${N.sapta[d.s]} ${N.panca[d.p]} wuku ${N.wuku[d.wuku]}, sasih ${d.sas}`+(d.rr.length?`\n${d.rr.join(' · ')}`:'');
+  return `${fmt(d.d,{long:1})} — ${N.sapta[d.s]} ${N.panca[d.p]}, wuku ${N.wuku[d.wuku]}, sasih ${d.sas}`+(d.rr.length?`\n${d.rr.join(' · ')}`:'');
 }
 function openDay(k){
   const d=byDate[k]; if(!d) return;
-  const t=dOf(k), s=d.s;
+  const dt0=dOf(k), s=d.s;
   document.querySelectorAll('.day.sel').forEach(e=>e.classList.remove('sel'));
   const el=document.querySelector(`.day[data-d="${k}"]`); if(el) el.classList.add('sel');
-  const extra=evList(d).filter(e=>e.c==='nat'&&!/^Hari Raya Natal|^Cuti/.test(e.t)&&e.t!==d.hol);
-  const tithiTxt=d.ng?`${d.pg} ${d.tt} (ngunaratri)`:`${d.pg} ${d.tt}`;
+  const tithiTxt=d.ng?`${d.pg} ${d.tt} (${t('ngunaratri')})`:`${d.pg} ${d.tt}`;
   const famOton=FAMILY.filter(p=>pawOf(p.b)===d.pw);
+  const extra=[];
+  if(d.fak) extra.push(`${t('fakultatif')}: ${d.fak.join(', ')}`);
+  if(d.per) extra.push(d.per);
   document.getElementById('sheet').innerHTML=`
-   <div class="sh-top"><div class="sh-num${isRed(d)?' red':''}">${t.getDate()}</div>
-     <div class="sh-h"><div class="a">${N.hari[s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()}</div>
-     <div class="b">${N.sapta[s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}${d.pur?' · <b style="color:var(--red)">Purnama</b>':''}${d.til?' · <b>Tilem</b>':''}</div></div>
-     <button class="sh-x" id="shx" aria-label="Tutup">✕</button></div>
-   <div class="evs" style="padding-bottom:4px">${guideHTML(d)}${extra.map(e=>`<div class="gd nat">${esc(e.t)}</div>`).join('')}
-     ${famOton.map(p=>`<div class="gd"><b>🎂 Otonan ${esc(p.n)}</b>${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}</div>`).join('')}
+   <div class="sh-top"><div class="sh-num${isRed(d)?' red':''}">${dt0.getDate()}</div>
+     <div class="sh-h"><div class="a">${fmt(k,{long:1})}</div>
+     <div class="b">${N.sapta[s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}${d.pur?` · <b style="color:var(--red)">${t('lg_pur')}</b>`:''}${d.til?` · <b>${t('lg_til')}</b>`:''}</div></div>
+     <button class="sh-x" id="shx" aria-label="${t('close')}">✕</button></div>
+   <div class="evs" style="padding-bottom:4px">${guideHTML(d,true)}${extra.map(e=>`<div class="gd nat">${esc(e)}</div>`).join('')}
+     ${famOton.map(p=>`<div class="gd"><b>🎂 ${esc(t('oton_of',p.n))}</b>${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}</div>`).join('')}
      ${flagsHTML(d)}</div>
-   <div class="sh-actions"><button class="btn ghost" id="sh-share">↗ Bagikan</button><button class="btn ghost" id="sh-find">Hari baik di sekitar tanggal ini</button></div>
-   <div class="kvh">Sasih &amp; Saka</div>
-   ${kv([['Sasih',`Sasih ${d.sas}`],['Penanggal / Pangelong',tithiTxt],['Tahun Saka',d.saka],['Rasi',`${d.rs[2]}. ${d.rs[0]} Rasi (${d.rs[1]})`]])}
-   <div class="kvh">Pawukon</div>
+   <div class="sh-actions"><button class="btn ghost" id="sh-share">${t('share')}</button><button class="btn ghost" id="sh-find">${t('good_around')}</button></div>
+   <div class="kvh">${t('kv_sasih')}</div>
+   ${kv([['Sasih',`Sasih ${d.sas}`],[t('k_tithi'),tithiTxt],[t('k_saka'),d.saka],[t('k_rasi'),`${d.rs[2]}. ${d.rs[0]} Rasi (${d.rs[1]})`]])}
+   <div class="kvh">${t('kv_paw')}</div>
    ${kv([['Wuku',`${d.wuku+1}. ${N.wuku[d.wuku]}`],['Bhatara',N.dewa[d.wuku]],['Ingkel',ingkel(d)],['Jejepan',N.jejepan[d.j]],
         ['Urip',`${d.u[0]} + ${d.u[1]} = ${d.u[0]+d.u[1]}`],['Watek',`${N.madya[d.wm]} – ${N.alit[d.wa]}`],['Lintang',N.lintang[d.l]]])}
-   <div class="kvh">Wewaran</div>
+   <div class="kvh">${t('kv_wew')}</div>
    ${kv([['Ekawara',d.ek||'—'],['Dwiwara',d.dw],['Triwara',N.tri[d.t]],['Caturwara',N.catur[d.c]],['Pancawara',N.panca[d.p]],
         ['Sadwara',N.sad[d.sd]],['Saptawara',N.sapta[s]],['Astawara',N.asta[d.a]],['Sangawara',N.sanga[d.sg]],['Dasawara',N.dasa[d.ds]]])}
-   <div class="kvh">Kalender lain</div>
-   ${kv([['Hijriah',`${d.hj[0]} ${N.hijri[d.hj[1]-1]} ${d.hj[2]} H`],['Jawa',`Tahun ${jawaYear(d)}`],
-        ['Imlek',`${d.cn[0]} ${d.cn[2]?'Lun ':''}${N.hok[d.cn[1]-1]} · ${hokYear(d)}`],['Buddha',`Pari-Nibbana ${buddhaYear(d)}`],
-        ['Hari',`${N.en[s]} · ${N.jp[s]} · ${N.hk[s]}`]])}`;
+   <div class="kvh">${t('kv_other')}</div>
+   ${kv([[t('k_hijri'),`${d.hj[0]} ${N.hijri[d.hj[1]-1]} ${d.hj[2]} H`],[t('k_jawa'),`${t('year_word')} ${jawaYear(d)}`],
+        [t('k_imlek'),`${d.cn[0]} ${d.cn[2]?'Lun ':''}${N.hok[d.cn[1]-1]} · ${hokYear(d)}`],[t('k_buddha'),`Pari-Nibbana ${buddhaYear(d)}`],
+        [t('k_day'),`${N.hari[s]} · ${N.en[s]} · ${N.jp[s]} · ${N.hk[s]}`]])}`;
   const sh=document.getElementById('sheet');
   sh.classList.add('on');document.getElementById('scrim').classList.add('on');sh.scrollTop=0;
   document.getElementById('shx').onclick=closeSheet;
   document.getElementById('sh-share').onclick=()=>{
-    const txt=shareText(d), url=location.href.split('#')[0];
+    const txt=shareText(d), url=location.href.split('#')[0].split('?')[0];
     if(tg&&tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}`);
     else if(navigator.share) navigator.share({text:txt,url}).catch(()=>{});
-    else {navigator.clipboard&&navigator.clipboard.writeText(txt+'\n'+url);toast('Teks disalin');}
+    else {navigator.clipboard&&navigator.clipboard.writeText(txt+'\n'+url);toast(t('copied'));}
   };
   document.getElementById('sh-find').onclick=()=>{closeSheet();const f=addDays(k,-14)<DATA.first?DATA.first:addDays(k,-14), to=addDays(k,30)>DATA.last?DATA.last:addDays(k,30);
     document.getElementById('f-from').value=f;document.getElementById('f-to').value=to;setFindMode('dew');showView('v-find');renderDewasa();};
@@ -621,86 +655,75 @@ function closeSheet(){
 }
 
 // ================= CARI: HARI BAIK =================
-const SRC={
-  J:'<a href="https://ojs.uhnsugriwa.ac.id/index.php/PJAH/article/download/5050/3320" data-ext>Jurnal Pangkaja, UHN I Gusti Bagus Sugriwa</a> (penentuan dewasa ayu pawiwahan)',
-  W:'I.B.S. Ardhana (2005), <i>Pokok-Pokok Wariga</i>, Paramita (daftar wuku Rangda Tiga & Tanpa Guru, melalui pustaka terbuka balinese-date-java-lib)',
-  R:'<a href="https://rri.co.id/denpasar/budaya/2553571/dibalik-larangan-upacara-saat-uncal-balung-ada-pesan-menghemat-energi-dan-pikiran" data-ext>RRI Denpasar: masa Uncal Balung</a>',
-  D:'detikBali, rubrik kalender Bali harian (Purnama baik untuk Dewa Yadnya; Galungan tidak baik untuk wiwaha, ngaben dan membangun rumah)',
-  I:'Ketentuan Ingkel dalam wariga (wuku dibagi 6 ingkel: Wong, Sato, Mina, Manuk, Taru, Buku)'
-};
-// each rule: test(d) -> null | {k:'x'|'w'|'g', t:text}  (x = disaring, w = perhatian, g = mendukung)
+const SRC_URL={J:'https://ojs.uhnsugriwa.ac.id/index.php/PJAH/article/download/5050/3320',
+  R:'https://rri.co.id/denpasar/budaya/2553571/dibalik-larangan-upacara-saat-uncal-balung-ada-pesan-menghemat-energi-dan-pikiran'};
+const srcHTML=k=>SRC_URL[k]?`<a href="${SRC_URL[k]}" data-ext>${t('src_'+k)}</a>`:t('src_'+k);
+// each rule: test(d) -> null | {k:'x'|'w'|'g', t:text, s:score}  (x = filtered out, w = caution, g = supporting)
 const R={
   rangda:d=>RANGDA_TIGA.has(d.wuku)?{k:'x',t:'Rangda Tiga'}:null,
-  tanpaGuru:d=>TANPA_GURU.has(d.wuku)?{k:'x',t:'Wuku Tanpa Guru'}:null,
+  tanpaGuru:d=>TANPA_GURU.has(d.wuku)?{k:'x',t:'Tanpa Guru'}:null,
   uncalX:d=>isUncal(d)?{k:'x',t:'Uncal Balung'}:null,
-  uncalW:d=>isUncal(d)?{k:'w',t:'Uncal Balung (sebaiknya ditunda)'}:null,
-  galungan:d=>d.rr.some(t=>/^Hari Raya Galungan/.test(t))?{k:'x',t:'Hari Raya Galungan'}:null,
-  nyepi:d=>d.rr.some(t=>/^Hari Raya Nyepi/.test(t))?{k:'x',t:'Nyepi'}:null,
+  uncalW:d=>isUncal(d)?{k:'w',t:t('r_uncal_w')}:null,
+  galungan:d=>d.rr.some(x=>/^Hari Raya Galungan/.test(x))?{k:'x',t:'Galungan'}:null,
+  nyepi:d=>d.rr.some(x=>/^Hari Raya Nyepi/.test(x))?{k:'x',t:'Nyepi'}:null,
   ingkel:(...names)=>d=>names.includes(ingkel(d))?{k:'x',t:'Ingkel '+ingkel(d)}:null,
   sasihWed:d=>{const s=d.sas;
-    if(s==='Kapat'||s==='Kedasa') return {k:'g',t:'Sasih '+s+' (sangat baik)',s:2};
-    if(s==='Ketiga'||s==='Kelima'||s==='Kepitu') return {k:'g',t:'Sasih '+s+' (baik)',s:1};
-    return {k:'w',t:'Sasih '+s+' (kurang dianjurkan)',s:-1};},
+    if(s==='Kapat'||s==='Kedasa') return {k:'g',t:t('r_sasih_vg',s),s:2};
+    if(s==='Ketiga'||s==='Kelima'||s==='Kepitu') return {k:'g',t:t('r_sasih_g',s),s:1};
+    return {k:'w',t:t('r_sasih_w',s),s:-1};},
   purnama:d=>d.pur?{k:'g',t:'Purnama',s:2}:null,
 };
 const CER=[
-  {id:'wed',n:'💍 Pawiwahan',rules:[R.nyepi,R.galungan,R.rangda,R.tanpaGuru,R.uncalX,R.ingkel('Wong'),R.sasihWed],src:'JWRD',
-   note:'Disaring: Rangda Tiga, wuku Tanpa Guru, Ingkel Wong dan masa Uncal Balung (sumber jurnal), Hari Raya Galungan. Sasih dinilai menurut jurnal: Kapat & Kedasa sangat baik; Ketiga, Kelima, Kepitu baik; sasih lain kurang dianjurkan.'},
-  {id:'dewa',n:'🛕 Dewa Yadnya',rules:[R.nyepi,R.uncalW,R.purnama],src:'DR',
-   note:'Untuk upacara di pura/merajan di luar piodalan yang sudah tetap. Purnama ditandai sebagai hari baik; masa Uncal Balung ditandai sebagai perhatian.'},
-  {id:'manusa',n:'🙏 Manusa Yadnya',rules:[R.nyepi,R.uncalW],src:'R',
-   note:'Metatah, tiga bulanan, otonan besar, dll. Hanya masa Uncal Balung yang ditandai. Dewasa lengkap (mis. Karna Sula, Salah Wadi) tidak dihitung di aplikasi ini.'},
-  {id:'ngaben',n:'🔥 Ngaben',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR',
-   note:'Hari Raya Galungan disaring; masa Uncal Balung ditandai. Ngaben selalu mengikuti dewasa dari griya/sulinggih.'},
-  {id:'rumah',n:'🏠 Bangun rumah / melaspas',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR',
-   note:'Hari Raya Galungan disaring (tidak baik untuk membangun rumah); masa Uncal Balung ditandai untuk upacara melaspas.'},
-  {id:'tanam',n:'🌱 Menanam',rules:[R.nyepi,R.ingkel('Taru','Buku')],src:'I',
-   note:'Disaring: Ingkel Taru (pohon) dan Ingkel Buku (tanaman beruas).'},
-  {id:'sato',n:'🐄 Ternak',rules:[R.nyepi,R.ingkel('Sato')],src:'I',note:'Membeli atau memulai memelihara hewan berkaki empat. Disaring: Ingkel Sato.'},
-  {id:'manuk',n:'🐓 Unggas',rules:[R.nyepi,R.ingkel('Manuk')],src:'I',note:'Ayam, bebek, burung. Disaring: Ingkel Manuk.'},
-  {id:'mina',n:'🐟 Ikan / kolam',rules:[R.nyepi,R.ingkel('Mina')],src:'I',note:'Memulai kolam ikan atau menangkap ikan. Disaring: Ingkel Mina.'},
+  {id:'wed',rules:[R.nyepi,R.galungan,R.rangda,R.tanpaGuru,R.uncalX,R.ingkel('Wong'),R.sasihWed],src:'JWRD'},
+  {id:'dewa',rules:[R.nyepi,R.uncalW,R.purnama],src:'DR'},
+  {id:'manusa',rules:[R.nyepi,R.uncalW],src:'R'},
+  {id:'ngaben',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR'},
+  {id:'rumah',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR'},
+  {id:'tanam',rules:[R.nyepi,R.ingkel('Taru','Buku')],src:'I'},
+  {id:'sato',rules:[R.nyepi,R.ingkel('Sato')],src:'I'},
+  {id:'manuk',rules:[R.nyepi,R.ingkel('Manuk')],src:'I'},
+  {id:'mina',rules:[R.nyepi,R.ingkel('Mina')],src:'I'},
 ];
 let cerSel='wed';
-function renderCer(){
-  document.getElementById('cer').innerHTML=CER.map(c=>`<button class="${c.id===cerSel?'on':''}" data-cer="${c.id}">${c.n}</button>`).join('');
-}
+function renderCer(){document.getElementById('cer').innerHTML=CER.map(c=>`<button class="${c.id===cerSel?'on':''}" data-cer="${c.id}">${t('cer_'+c.id)}</button>`).join('');}
 function renderDewasa(){
   const c=CER.find(x=>x.id===cerSel);
   let f=document.getElementById('f-from').value||BASE, to=document.getElementById('f-to').value||addDays(BASE,90);
   if(f<DATA.first) f=DATA.first; if(to>DATA.last) to=DATA.last;
   const wkOnly=document.getElementById('f-wk').checked;
-  const excl={}; const list=[];
+  const excl={}; let list=[];
   for(let i=idxOf[f]??0;i<days.length&&days[i].d<=to;i++){
     const d=days[i]; if(d.d<f) continue;
     if(wkOnly&&!(d.s===0||d.s===6||d.hol||d.cuti)) continue;
     const res=c.rules.map(r=>r(d)).filter(Boolean);
     const x=res.filter(r=>r.k==='x');
-    if(x.length){x.forEach(r=>{const key=r.t.replace(/ \(.*/,'');excl[key]=(excl[key]||0)+1;});continue;}
+    if(x.length){x.forEach(r=>{excl[r.t]=(excl[r.t]||0)+1;});continue;}
     const score=res.reduce((a,r)=>a+(r.s||0)-(r.k==='w'&&!r.s?1:0),0);
     list.push({d,res,score});
   }
-  if(document.getElementById('f-star').checked){const all=list.length;list.splice(0,list.length,...list.filter(x=>x.score>0));excl['tanpa ★']=all-list.length;}
-  const exTxt=Object.entries(excl).map(([k,v])=>`${k} (${v})`).join(', ');
-  document.getElementById('dew-info').innerHTML=`<div class="card" style="font-size:12.5px;line-height:1.45"><b>${c.n}</b><br>${c.note}
-    <div class="src"><b>Penting:</b> ini saringan awal, bukan dewasa ayu yang lengkap. Mohon petunjuk sulinggih/pemangku untuk menetapkan hari.<br>Sumber: ${[...c.src].map(k=>SRC[k]).join('; ')}.</div></div>
-    <div style="font-size:12.5px;margin:4px 0 6px"><b>${list.length}</b> hari tersisa${exTxt?` · disaring: ${exTxt}`:''}</div>`;
+  if(document.getElementById('f-star').checked){const all=list.length;list=list.filter(x=>x.score>0);excl[t('no_star')]=all-list.length;}
+  const exTxt=Object.entries(excl).map(([k,v])=>`${esc(k)} (${v})`).join(', ');
+  document.getElementById('dew-info').innerHTML=`<div class="card" style="font-size:12.5px;line-height:1.45"><b>${t('cer_'+c.id)}</b><br>${t('note_'+c.id)}
+    <div class="src">${t('important')}<br>${t('sources')}: ${[...c.src].map(srcHTML).join('; ')}.</div></div>
+    <div style="font-size:12.5px;margin:4px 0 6px">${t('n_left',list.length)}${exTxt?` · ${t('filtered')}: ${exTxt}`:''}</div>`;
   document.getElementById('dew-res').innerHTML=list.map(({d,res,score})=>{
     const stars=score>0?'★'.repeat(Math.min(score,2)):'';
     return `<div class="rs" data-open="${d.d}"><div class="t"><span>${fmt(d.d,{long:1})}</span><span class="st">${stars}</span></div>
     <div class="w">${N.sapta[d.s]} ${N.panca[d.p]} · ${N.wuku[d.wuku]} · Sasih ${d.sas} · ${d.pg} ${d.tt}${d.hol?' · '+esc(d.hol):''}</div>
     ${res.map(r=>`<span class="chip ${r.k==='g'?'ok':'w'}">${r.k==='g'?'✓':'!'} ${esc(r.t)}</span>`).join('')}
-    ${d.rr.filter(t=>MAJOR.test(t)||/^Purnama|^Tilem|^Kajeng/.test(t)).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')}</div>`;
-  }).join('')||'<div class="empty-note">Tidak ada hari yang cocok pada rentang ini. Coba perluas rentang tanggal.</div>';
+    ${d.rr.filter(x=>MAJOR.test(x)||/^Purnama|^Tilem|^Kajeng/.test(x)).map(x=>`<span class="chip r">${esc(x)}</span>`).join('')}</div>`;
+  }).join('')||`<div class="empty-note">${t('none_found')}</div>`;
 }
 
 // ================= CARI: TANGGAL =================
-function fillSel(id,arr,label){document.getElementById(id).innerHTML=`<option value="">${label}</option>`+arr.map((n,i)=>`<option value="${i}">${n}</option>`).join('');}
+function fillSel(id,arr,label){const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${label}</option>`+arr.map((n,i)=>`<option value="${i}">${n}</option>`).join('');el.value=v;}
+function fillQX(){const el=document.getElementById('q-x'),v=el.value;
+  el.innerHTML=[['',t('q_alldays')],['pur',t('lg_pur')],['til',t('lg_til')],['kk','Kajeng Kliwon'],['pg',t('q_pg')],['pl',t('q_pl')],['hol',t('q_hol')]].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');el.value=v;}
 function renderQuery(){
   const q=document.getElementById('q-t').value.trim().toLowerCase();
   const v=id=>document.getElementById(id).value;
   const s=v('q-s'),p=v('q-p'),w=v('q-w'),ss=v('q-ss'),tr=v('q-tr'),x=v('q-x');
-  const any=q||s||p||w||ss||tr||x;
-  if(!any){document.getElementById('q-res').innerHTML='<div class="empty-note">Pilih atau ketik sesuatu untuk mencari. Contoh: Saptawara “Buda” + Pancawara “Kliwon”, atau ketik “Purnama”.</div>';return;}
+  if(!(q||s||p||w||ss||tr||x)){document.getElementById('q-res').innerHTML=`<div class="empty-note">${t('q_hint')}</div>`;return;}
   const out=days.filter(d=>{
     if(s!==''&&d.s!=+s) return false; if(p!==''&&d.p!=+p) return false; if(w!==''&&d.wuku!=+w) return false;
     if(ss!==''&&d.sas!==SASIH_ALL[+ss]) return false; if(tr!==''&&d.t!=+tr) return false;
@@ -708,10 +731,10 @@ function renderQuery(){
     if(x==='pg'&&d.pg!=='Penanggal') return false; if(x==='pl'&&d.pg==='Penanggal') return false; if(x==='hol'&&!d.hol) return false;
     if(q){const hay=[...d.rr,d.hol||'',d.cuti||'',d.per||'',N.wuku[d.wuku],N.sapta[d.s]+' '+N.panca[d.p]].join(' | ').toLowerCase(); if(!hay.includes(q)) return false;}
     return true;});
-  document.getElementById('q-res').innerHTML=`<div style="font-size:12.5px;margin:6px 0"><b>${out.length}</b> hari ditemukan</div>`+
-    out.slice(0,200).map(d=>`<div class="rs" data-open="${d.d}"><div class="t"><span>${fmt(d.d,{long:1})}</span><span class="st">${d.d<BASE?'<span class="muted">lewat</span>':''}</span></div>
+  document.getElementById('q-res').innerHTML=`<div style="font-size:12.5px;margin:6px 0">${t('n_found',out.length)}</div>`+
+    out.slice(0,200).map(d=>`<div class="rs" data-open="${d.d}"><div class="t"><span>${fmt(d.d,{long:1})}</span><span class="st">${d.d<BASE?`<span class="muted">${t('past')}</span>`:''}</span></div>
       <div class="w">${N.sapta[d.s]} ${N.panca[d.p]} · ${N.wuku[d.wuku]} · Sasih ${d.sas} · ${d.pg} ${d.tt}</div>
-      ${[...d.rr,d.hol].filter(Boolean).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')}</div>`).join('');
+      ${[...d.rr,d.hol].filter(Boolean).map(x=>`<span class="chip r">${esc(x)}</span>`).join('')}</div>`).join('');
 }
 function setFindMode(m){
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
@@ -720,22 +743,52 @@ function setFindMode(m){
 }
 
 // ================= RERAINAN =================
-const FILTERS=[['Utama',/Galungan$|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri|Pengerupukan|Ngembak/],['Purnama/Tilem',/^Purnama|^Tilem/],['Tumpek',/^Tumpek/],['Kajeng Kliwon',/^Kajeng Kliwon/],['Buda/Anggara',/^Buda|^Anggara/],['Libur',null],['Semua',/./]];
+const FILTERS=[['fl_main',/Galungan$|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri|Pengerupukan|Ngembak/],['fl_pt',/^Purnama|^Tilem/],['Tumpek',/^Tumpek/],['Kajeng Kliwon',/^Kajeng Kliwon/],['fl_bd',/^Buda|^Anggara/],['fl_hol',null],['all',/./],['fl_learn','learn']];
 let fsel=0;
 function renderYear(){
-  document.getElementById('filters').innerHTML=FILTERS.map((f,i)=>`<button class="${i===fsel?'on':''}" data-f="${i}">${f[0]}</button>`).join('');
-  const re=FILTERS[fsel][1];let h='',cur='';
+  document.getElementById('filters').innerHTML=FILTERS.map((f,i)=>`<button class="${i===fsel?'on':''}" data-f="${i}">${I18N[f[0]]?t(f[0]):f[0]}</button>`).join('');
+  const re=FILTERS[fsel][1];
+  if(re==='learn'){renderLearn();return;}
+  let h='',cur='';
   days.forEach(d=>{
     let items;
-    if(re===null) items=[d.hol,d.cuti,d.fak?'Fakultatif: '+d.fak.join(', '):''].filter(Boolean);
-    else items=d.rr.filter(t=>re.test(t)).concat(fsel===6&&d.hol?[d.hol]:[]);
+    if(re===null) items=[d.hol,d.cuti,d.fak?t('fak_short')+': '+d.fak.join(', '):''].filter(Boolean);
+    else items=d.rr.filter(x=>re.test(x)).concat(fsel===6&&d.hol?[d.hol]:[]);
     if(!items.length) return;
     const ym=d.d.slice(0,7);
-    if(ym!==cur){h+=`<h4>${N.bulan[+ym.slice(5)-1]} ${ym.slice(0,4)}</h4>`;cur=ym;}
-    const t=dOf(d.d);
-    h+=`<div class="it${isRed(d)||/Galungan$|Kuningan|Nyepi|Purnama/.test(items.join())?' red':''}" data-d="${d.d}"${d.d<BASE?' style="opacity:.55"':''}><span class="d">${N.hari[t.getDay()].slice(0,3)}, ${t.getDate()}</span><span>${esc(items.join(' · '))}</span></div>`;
+    if(ym!==cur){h+=`<h4>${monthName(+ym.slice(5)-1)} ${ym.slice(0,4)}</h4>`;cur=ym;}
+    h+=`<div class="it${isRed(d)||/Galungan$|Kuningan|Nyepi|Purnama/.test(items.join())?' red':''}" data-d="${d.d}"${d.d<BASE?' style="opacity:.55"':''}><span class="d">${wdName(d.d,'short')}, ${+d.d.slice(8)}</span><span>${esc(items.join(' · '))}</span></div>`;
   });
   document.getElementById('ylist').innerHTML=h;
+}
+// "Learn": every guide entry, grouped, with its next date
+const LEARN_GROUPS=[
+  ['learn_ny',['Hari Raya Nyepi','Tawur Kesanga','Ngembak Geni','Hari Siwaratri']],
+  ['learn_gal',['Sugihan Jawa','Sugihan Bali','Penyekeban Galungan','Penyajaan Galungan','Penampahan Galungan','Hari Raya Galungan','Umanis Galungan','Pemaridan Guru','Ulihan','Pemacekan Agung','Penampahan Kuningan','Hari Raya Kuningan','Buda Kliwon Pegatwakan']],
+  ['learn_sar',['Paid-paidan','Hari Saraswati','Banyu Pinaruh','Soma Ribek','Sabuh Mas','Hari Raya Pagerwesi']],
+  ['learn_tum',['Tumpek Landep','Tumpek Wariga','Tumpek Kandang','Tumpek Krulut','Tumpek Wayang']],
+  ['learn_freq',['Purnama','Tilem','Kajeng Kliwon','Anggara Kasih','Buda Wage','Buda Wage (Cemeng) Klawu','Buda Kliwon','Hari Bhatara Sri']],
+];
+function nextDateOf(prefix){
+  const k=(prefix==='Buda Wage'||prefix==='Buda Kliwon')?prefix+' ':prefix;
+  for(let i=idxOf[BASE];i<days.length;i++) if(days[i].rr.some(r=>r.startsWith(k)||r===prefix)) return days[i].d;
+  return null;
+}
+function renderLearn(){
+  let h=`<div class="learn"><div class="muted" style="font-size:12.5px;margin:6px 0">${t('learn_intro')}</div>`;
+  LEARN_GROUPS.forEach(([gk,keys])=>{
+    h+=`<h4>${t(gk)}</h4>`;
+    keys.forEach(k=>{const g=DATA.guide.find(x=>x.k===k); if(!g) return;
+      const nd=nextDateOf(k);
+      h+=`<details class="acc"><summary>${esc(k==='Paid-paidan'?'Watugunung Runtuh – Pangredanaan':k)}${nd?`<small>${t('learn_next',fmt(nd,{long:1}))}</small>`:''}</summary><div class="bd">
+        <div class="lb">${t('g_what')}</div>${esc(G(g,'m'))}
+        ${G(g,'w')?`<div class="lb">${t('g_who')}</div>${esc(G(g,'w'))}`:''}
+        ${G(g,'b')?`<div class="lb">${t('g_bg')}</div>${esc(G(g,'b'))}`:''}
+        ${G(g,'p')?`<div class="lb">${t('g_prep')}</div>${esc(G(g,'p'))}`:''}
+        ${nd?`<div style="margin-top:8px"><a href="#" data-open="${nd}" style="color:var(--red);font-weight:700">${fmt(nd,{long:1})} →</a></div>`:''}
+      </div></details>`;});
+  });
+  document.getElementById('ylist').innerHTML=h+'</div>';
 }
 
 // ================= SAYA =================
@@ -746,24 +799,80 @@ function birthInfo(b){
 }
 function renderFamily(){
   const el=document.getElementById('fam');
-  if(!FAMILY.length){el.innerHTML='<div class="empty-note">Belum ada data. Tambahkan nama dan tanggal lahir untuk menghitung otonan (setiap 210 hari).</div>';return;}
+  if(!FAMILY.length){el.innerHTML=`<div class="empty-note">${t('fam_empty')}</div>`;return;}
   el.innerHTML=FAMILY.map((p,i)=>{const bi=birthInfo(p.b), nx=nextOton(p.b,BASE), n=diffDays(BASE,nx);
     const ups=[nx,addDays(nx,210)].filter(k=>k<=DATA.last);
-    return `<div class="person"><div class="nm">${esc(p.n)}</div><button class="x" data-del="${i}" aria-label="Hapus">✕</button>
-    <div class="nx">Lahir ${fmt(p.b)} · <b>${bi.txt}</b><br>Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}<br>
-    Otonan berikutnya: ${ups.length?ups.map(k=>`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`).join(' · '):fmt(nx,{long:1})} ${n===0?'<b>(hari ini!)</b>':`(${n} hari lagi)`}</div></div>`;}).join('');
+    return `<div class="person"><div class="nm">${esc(p.n)}</div><button class="x" data-del="${i}" aria-label="✕">✕</button>
+    <div class="nx">${t('p_born',fmt(p.b))} · <b>${bi.txt}</b><br>Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}<br>
+    ${t('p_next')}: ${ups.length?ups.map(k=>`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`).join(' · '):fmt(nx,{long:1})} ${n===0?`<b>${t('p_today')}</b>`:t('p_in',n)}</div></div>`;}).join('');
 }
 function previewBirth(){
   const b=document.getElementById('p-d').value, el=document.getElementById('p-prev');
   if(!b){el.innerHTML='';return;}
-  const bi=birthInfo(b);el.innerHTML=`<div class="muted" style="font-size:12.5px">${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · Otonan berikutnya ${fmt(nextOton(b,BASE))}</div>`;
+  const bi=birthInfo(b);el.innerHTML=`<div class="muted" style="font-size:12.5px">${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · ${t('p_next')} ${fmt(nextOton(b,BASE))}</div>`;
 }
 function saveFamily(){store.set('family',JSON.stringify(FAMILY));}
 function remPayload(){
   const c=[...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');
-  const t=[...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');
+  const s=[...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');
   const births=c.includes('o')?FAMILY.slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
-  return ['r',c||'-',t||'-',...births].join('_');
+  return ['r',c||'-',s||'-',LANG,...births].join('_');
+}
+function renderLangs(){
+  document.getElementById('langs').innerHTML=LANGS.map((l,i)=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${I18N.lang_name[i]}</button>`).join('');
+  document.getElementById('langsel').value=LANG;
+}
+
+// ---- add to home screen ----
+// Telegram 8.0+: native shortcut that opens the Mini App inside Telegram. Browser: Safari's Share menu.
+let HS=null;
+const tgVer=()=>tg&&tg.version?tg.version:'';
+function hsCard(full){
+  const can=tg&&typeof tg.addToHomeScreen==='function'&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0');
+  if(HS==='added') return full?`<div class="card" style="font-size:12.5px">${t('hs_added')}</div>`:'';
+  if(tg&&can&&HS!=='unsupported')
+    return `<div class="card"><b>${t('hs_title')}</b><div style="font-size:12.5px;margin:3px 0 4px">${t('hs_text')}</div><button class="btn" data-hs>${t('hs_btn')}</button>${full?'':`<button class="btn ghost" data-hs-hide>${t('hs_later')}</button>`}</div>`;
+  if(tg) return full?`<div class="card" style="font-size:12.5px"><b>${t('hs_title')}</b><br>${t('hs_menu')}<div class="src">${t('hs_ver',esc(tgVer()||'?'))}</div></div>`:'';
+  if(HS==='browser') return `<div class="card"><b>${t('hs_title')}</b><div style="font-size:12.5px;margin-top:3px">${t('hs_browser',BOT)}</div></div>`;
+  return '';
+}
+function renderHS(){
+  const hidden=localStorage.getItem('hs-hide')==='1';
+  document.getElementById('hs').innerHTML=hidden?'':hsCard(false);
+  document.getElementById('hs2').innerHTML=hsCard(true)||`<div class="card" style="font-size:12.5px">${t('hs_open_tg')}</div>`;
+}
+function initHomeScreen(){
+  if(tg){
+    try{
+      tg.onEvent&&tg.onEvent('homeScreenAdded',()=>{HS='added';renderHS();toast(t('hs_done'));});
+      if(tg.checkHomeScreenStatus&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')) tg.checkHomeScreenStatus(st=>{HS=st;renderHS();});
+    }catch(e){}
+  } else {
+    const standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    HS=standalone?'added':'browser';
+  }
+}
+
+// ================= language =================
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.innerHTML=t(e.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh);});
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.i18nAria));});
+  document.getElementById('ingkel-info').innerHTML=t('ingkel_intro')+
+    N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${t('ing_'+k)}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
+  fillSel('q-s',N.sapta,t('all'));fillSel('q-p',N.panca,t('all'));fillSel('q-w',N.wuku.map((w,i)=>`${i+1}. ${w}`),t('all'));
+  fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();
+}
+function renderAll(){
+  applyStatic(); renderLangs(); renderHS();
+  renderMonth(); renderYear(); renderCer(); renderDewasa(); renderQuery(); renderFamily(); previewBirth(); renderHome();
+}
+function setLang(l){
+  if(!LANGS.includes(l)||l===LANG) return;
+  LANG=l; try{localStorage.setItem('lang',l);}catch(e){} store.set('lang',l);
+  const open=document.getElementById('sheet').classList.contains('on')&&document.querySelector('.day.sel');
+  renderAll(); if(open) openDay(open.dataset.d); haptic();
 }
 
 // ================= navigation & events =================
@@ -777,18 +886,23 @@ document.getElementById('scrim').onclick=closeSheet;
 document.addEventListener('click',e=>{
   const ext=e.target.closest('a[data-ext]');
   if(ext){ if(tg&&tg.openLink){e.preventDefault();tg.openLink(new URL(ext.getAttribute('href'),location.href).href);} return; }
+  if(e.target.closest('[data-hs]')){try{tg.addToHomeScreen();}catch(err){toast(t('hs_unsupported'));}return;}
+  if(e.target.closest('[data-hs-hide]')){localStorage.setItem('hs-hide','1');renderHS();return;}
+  const lb=e.target.closest('[data-lang]'); if(lb){setLang(lb.dataset.lang);return;}
   const go=e.target.closest('[data-go]'); if(go){showView(go.dataset.go);return;}
   const del=e.target.closest('[data-del]');
-  if(del){const p=FAMILY[+del.dataset.del];if(confirm(`Hapus ${p.n}?`)){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();}return;}
+  if(del){const p=FAMILY[+del.dataset.del];if(confirm(t('p_del',p.n))){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();}return;}
   const cer=e.target.closest('[data-cer]'); if(cer){cerSel=cer.dataset.cer;renderCer();renderDewasa();haptic();return;}
   const fb=e.target.closest('#filters button'); if(fb){fsel=+fb.dataset.f;renderYear();haptic();return;}
   const op=e.target.closest('[data-open]');
   if(op){e.preventDefault();openDay(op.dataset.open);return;}
-  const t=e.target.closest('[data-d]'); if(!t) return;
-  const k=t.dataset.d;
-  if(t.closest('#ylist')){const i=MONTHS.findIndex(([y,m])=>y===+k.slice(0,4)&&m===+k.slice(5,7)-1);if(i>=0){mi=i;renderMonth();}}
+  if(e.target.closest('summary')) return;
+  const el=e.target.closest('[data-d]'); if(!el) return;
+  const k=el.dataset.d;
+  if(el.closest('#ylist')){const i=MONTHS.findIndex(([y,m])=>y===+k.slice(0,4)&&m===+k.slice(5,7)-1);if(i>=0){mi=i;renderMonth();}}
   openDay(k);
 });
+document.getElementById('langsel').addEventListener('change',e=>setLang(e.target.value));
 function go(delta){const n=mi+delta;if(n<0||n>=MONTHS.length)return;mi=n;renderMonth();haptic();}
 document.getElementById('prev').onclick=()=>go(-1);
 document.getElementById('next').onclick=()=>go(1);
@@ -798,58 +912,22 @@ gridEl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0]
 gridEl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);},{passive:true});
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setFindMode(b.dataset.m);haptic();});
 ['f-from','f-to','f-wk','f-star'].forEach(id=>document.getElementById(id).addEventListener('change',renderDewasa));
-['q-t'].forEach(id=>document.getElementById(id).addEventListener('input',renderQuery));
+document.getElementById('q-t').addEventListener('input',renderQuery);
 ['q-s','q-p','q-w','q-ss','q-tr','q-x'].forEach(id=>document.getElementById(id).addEventListener('change',renderQuery));
 document.getElementById('p-d').addEventListener('change',previewBirth);
 document.getElementById('p-add').onclick=()=>{
   const n=document.getElementById('p-n').value.trim(), b=document.getElementById('p-d').value;
-  if(!n||!b){toast('Isi nama dan tanggal lahir');return;}
-  if(FAMILY.length>=12){toast('Maksimal 12 orang');return;}
+  if(!n||!b){toast(t('p_fill'));return;}
+  if(FAMILY.length>=12){toast(t('p_max'));return;}
   FAMILY.push({n,b});saveFamily();document.getElementById('p-n').value='';document.getElementById('p-d').value='';previewBirth();
-  renderFamily();renderHome();toast('Tersimpan');haptic();
+  renderFamily();renderHome();toast(t('saved'));haptic();
 };
 document.getElementById('rem-go').onclick=()=>{
   const pl=remPayload(); store.set('remind',pl);
   const url=`https://t.me/${BOT}?start=${pl}`;
   if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);} else window.open(url,'_blank');
 };
-document.getElementById('ingkel-info').innerHTML='Wuku dibagi ke dalam 6 ingkel yang bergiliran setiap minggu. Selama minggu ingkel tersebut, kurang baik memulai kegiatan yang berkaitan dengan:'+
-  N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${INGKEL_OBJ[k]}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
 
-// ---- add to home screen ----
-// Telegram 8.0+: native shortcut that opens the Mini App inside Telegram. Browser: Safari's Share menu.
-let HS=null;
-const tgVer=()=>tg&&tg.version?tg.version:'';
-function hsCard(full){
-  const can=tg&&typeof tg.addToHomeScreen==='function'&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0');
-  if(HS==='added') return full?`<div class="card" style="font-size:12.5px">✅ Kalender sudah ada di layar utama HP Anda.</div>`:'';
-  if(tg&&can&&HS!=='unsupported')
-    return `<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin:3px 0 4px">Buka kalender langsung dari layar utama HP, seperti aplikasi lain.</div><button class="btn" data-hs>Tambahkan ke layar utama</button>${full?'':`<button class="btn ghost" data-hs-hide>Nanti</button>`}</div>`;
-  if(tg) return full?`<div class="card" style="font-size:12.5px"><b>📱 Pasang di layar utama</b><br>Di Telegram: ketuk <b>⋯</b> (kanan atas) → <b>Add to Home Screen / Tambahkan ke Layar Utama</b>. Jika pilihan itu tidak ada, perbarui aplikasi Telegram.<div class="src">Telegram versi ${esc(tgVer()||'?')}</div></div>`:'';
-  if(HS==='browser') return `<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin-top:3px">Di Safari: ketuk <b>Bagikan</b> (kotak dengan panah ke atas), lalu <b>Tambahkan ke Layar Utama</b>. Di Chrome: menu ⋮ → <b>Tambahkan ke layar utama</b>.<br><span class="muted">Data keluarga dan pengingat Telegram hanya tersinkron bila kalender dibuka lewat Telegram (@${BOT}).</span></div></div>`;
-  return '';
-}
-function renderHS(){
-  const hidden=localStorage.getItem('hs-hide')==='1';
-  document.getElementById('hs').innerHTML=hidden?'':hsCard(false);
-  document.getElementById('hs2').innerHTML=hsCard(true)||'<div class="card" style="font-size:12.5px">Buka kalender lewat Telegram untuk memasangnya di layar utama.</div>';
-}
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-hs]')){try{tg.addToHomeScreen();}catch(err){toast('Gunakan menu ⋯ → Add to Home Screen');}}
-  if(e.target.closest('[data-hs-hide]')){localStorage.setItem('hs-hide','1');renderHS();}
-});
-function initHomeScreen(){
-  if(tg){
-    try{
-      tg.onEvent&&tg.onEvent('homeScreenAdded',()=>{HS='added';renderHS();toast('Ditambahkan ke layar utama');});
-      if(tg.checkHomeScreenStatus&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')) tg.checkHomeScreenStatus(st=>{HS=st;renderHS();});
-    }catch(e){}
-  } else {
-    const standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-    HS=standalone?'added':'browser';
-  }
-  renderHS(); // show right away; the status answer (if any) updates it
-}
 // telegram
 if(tg){
   try{
@@ -861,21 +939,21 @@ if(tg){
   }catch(e){}
 }
 // init
-fillSel('q-s',N.sapta,'Semua');fillSel('q-p',N.panca,'Semua');fillSel('q-w',N.wuku.map((w,i)=>`${i+1}. ${w}`),'Semua');
-fillSel('q-ss',SASIH_ALL,'Semua');fillSel('q-tr',N.tri,'Semua');
 document.getElementById('f-from').value=BASE;
 document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addDays(BASE,120);
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
 initHomeScreen();
-renderMonth(); renderYear(); renderCer(); renderDewasa(); renderQuery(); renderFamily(); renderHome();
-Promise.all([store.get('family'),store.get('remind')]).then(([f,r])=>{
+renderAll();
+Promise.all([store.get('family'),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
   try{FAMILY=(JSON.parse(f||'[]')||[]).filter(p=>p&&p.n&&/^\d{4}-\d\d-\d\d$/.test(p.b));}catch(e){FAMILY=[];}
-  if(r){const [_,c,t]=r.split('_');document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));document.querySelectorAll('[data-t]').forEach(e=>e.checked=t.includes(e.dataset.t));}
-  renderFamily();renderHome();
+  if(r){const [_,c,s]=r.split('_');document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t));}
+  if(l&&LANGS.includes(l)&&l!==LANG&&!localStorage.getItem('lang')){LANG=l;renderAll();}
+  else {renderFamily();renderHome();}
 });
 // deep link: ?tab=... or Telegram start_param
 (()=>{const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tab');
-  const map={cari:'v-find',kalender:'v-cal',rerainan:'v-rr',saya:'v-me'};if(sp&&map[sp])showView(map[sp]);})();
+  const map={cari:'v-find',kalender:'v-cal',rerainan:'v-rr',saya:'v-me',pelajari:'v-rr'};if(sp&&map[sp])showView(map[sp]);
+  if(sp==='pelajari'){fsel=FILTERS.length-1;renderYear();}})();
 </script>
 </body>
 </html>

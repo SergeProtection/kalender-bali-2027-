@@ -14,7 +14,8 @@ root = here.parent
 data_txt = (here / "data.json").read_text(encoding="utf-8")
 data = json.loads(data_txt)
 html = (here / "template.html").read_text(encoding="utf-8")
-(root / "index.html").write_text(html.replace("__DATA__", data_txt), encoding="utf-8")
+i18n_txt = (here / "i18n.js").read_text(encoding="utf-8")
+(root / "index.html").write_text(html.replace("__DATA__", data_txt).replace("__I18N__", i18n_txt), encoding="utf-8")
 (root / "data.json").write_text(data_txt, encoding="utf-8")
 
 # Categories, shared with bot.py (keep in sync)
