@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Kalender Bali 2027</title>
+<title>Kalender Bali</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalender Bali">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111111">
 <meta name="claude:search" content="A Balinese Saka and Pawukon calendar for December 2026 to December 2027, styled like a traditional printed wall calendar. Today view with holy days, countdowns and what to prepare; month grid with wewaran, urip, watek, lintang, sasih, purnama and tilem; a finder for ceremony days using sourced wariga rules; rerainan list with phone-calendar export; family otonan; Telegram bot reminders; prayer guide. Built as a Telegram Mini App.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,7 +237,7 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
   <div class="greet"><div class="aks">ᬒᬁᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</div><div class="lat">Om, Swastyastu</div></div>
 
   <!-- HARI INI -->
-  <section class="view on" id="v-home"><div class="pad" id="home"></div></section>
+  <section class="view on" id="v-home"><div class="pad" id="home"></div><div class="pad" id="hs" style="padding-top:0"></div></section>
 
   <!-- KALENDER -->
   <section class="view" id="v-cal">
@@ -806,6 +814,31 @@ document.getElementById('rem-go').onclick=()=>{
 document.getElementById('ingkel-info').innerHTML='Wuku dibagi ke dalam 6 ingkel yang bergiliran setiap minggu. Selama minggu ingkel tersebut, kurang baik memulai kegiatan yang berkaitan dengan:'+
   N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${INGKEL_OBJ[k]}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
 
+// ---- add to home screen ----
+// Telegram 8.0+: native shortcut that opens the Mini App inside Telegram. Browser: Safari's Share menu.
+let HS=null;
+function renderHS(){
+  const el=document.getElementById('hs');
+  if(HS==='missed'||HS==='unknown'){
+    el.innerHTML=`<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin:3px 0 4px">Buka kalender langsung dari layar utama HP, seperti aplikasi lain.</div><button class="btn" id="hs-go">Tambahkan ke layar utama</button></div>`;
+    document.getElementById('hs-go').onclick=()=>{try{tg.addToHomeScreen();}catch(e){toast('Tidak didukung di versi Telegram ini');}};
+  } else if(HS==='browser'){
+    el.innerHTML=`<div class="card"><b>📱 Pasang di layar utama</b><div style="font-size:12.5px;margin-top:3px">Di Safari: ketuk <b>Bagikan</b> (kotak dengan panah ke atas), lalu <b>Tambahkan ke Layar Utama</b>. Di Chrome: menu ⋮ → <b>Tambahkan ke layar utama</b>.<br><span class="muted">Data keluarga dan pengingat Telegram hanya tersinkron bila kalender dibuka lewat Telegram (@${BOT}).</span></div></div>`;
+  } else el.innerHTML='';
+}
+function initHomeScreen(){
+  if(tg){
+    if(tg.addToHomeScreen&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){
+      try{
+        tg.onEvent('homeScreenAdded',()=>{HS='added';renderHS();toast('Ditambahkan ke layar utama');});
+        tg.checkHomeScreenStatus(st=>{HS=st;renderHS();});
+      }catch(e){}
+    }
+  } else {
+    const standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    HS=standalone?'added':'browser'; renderHS();
+  }
+}
 // telegram
 if(tg){
   try{
@@ -822,6 +855,7 @@ fillSel('q-ss',SASIH_ALL,'Semua');fillSel('q-tr',N.tri,'Semua');
 document.getElementById('f-from').value=BASE;
 document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addDays(BASE,120);
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
+initHomeScreen();
 renderMonth(); renderYear(); renderCer(); renderDewasa(); renderQuery(); renderFamily(); renderHome();
 Promise.all([store.get('family'),store.get('remind')]).then(([f,r])=>{
   try{FAMILY=(JSON.parse(f||'[]')||[]).filter(p=>p&&p.n&&/^\d{4}-\d\d-\d\d$/.test(p.b));}catch(e){FAMILY=[];}
