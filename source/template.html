@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kalender Bali 2027</title>
+<meta name="claude:search" content="A Balinese Saka and Pawukon calendar for December 2026 to December 2027, styled like a traditional printed wall calendar. Today view with holy days, countdowns and what to prepare; month grid with wewaran, urip, watek, lintang, sasih, purnama and tilem; a finder for ceremony days using sourced wariga rules; rerainan list with phone-calendar export; family otonan; Telegram bot reminders; prayer guide. Built as a Telegram Mini App.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+Balinese&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f4ec; --ink:#141414; --red:#d0141c; --soft:#6b6355; --line:#2a2a2a; --tint:#efe9da;
+  --cond:'Roboto Condensed','Arial Narrow',Arial,sans-serif; --head:'Oswald','Arial Narrow',Impact,sans-serif;
+  --serif:'PT Serif',Georgia,serif; --bali:'Noto Sans Balinese',serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#ddd6c4;color:var(--ink);font-family:var(--cond)}
+body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
+/* ornate frame */
+.frame{
+  max-width:760px;margin:0 auto;padding:11px;border:2px solid var(--ink);
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%23fff'/%3E%3Cg fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 11c0-5 4-8 8-6 3 1.5 2 6-1.5 5.5C6 10 6.5 7 8.5 7.5'/%3E%3Cpath d='M20 11c0 5-4 8-8 6-3-1.5-2-6 1.5-5.5 2.5.5 2 3.5 0 3'/%3E%3C/g%3E%3Ccircle cx='11' cy='2' r='1.3' fill='%23111'/%3E%3Ccircle cx='11' cy='20' r='1.3' fill='%23111'/%3E%3C/svg%3E");
+  background-size:22px 22px; box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.inner{background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:2px}
+.greet{text-align:center;padding:6px 4px 2px;border-bottom:1.5px solid var(--ink)}
+.greet .aks{font-family:var(--bali);font-size:18px;line-height:1.3}
+.greet .lat{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.5px}
+/* header */
+.hdr{display:grid;grid-template-columns:1fr auto;border-bottom:1.5px solid var(--ink)}
+.hdr .title{padding:6px 8px 4px;border-right:1.5px solid var(--ink)}
+.navrow{display:flex;align-items:center;gap:6px}
+.nav{border:1.5px solid var(--ink);background:#fff;font:700 18px/1 var(--head);width:34px;height:34px;border-radius:2px;color:var(--ink)}
+.nav:active{background:var(--tint)}
+.month{flex:1;text-align:center;font:700 25px/1.05 var(--head);letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.small{font-size:10px;line-height:1.25}
+.meta{display:flex;justify-content:space-between;margin-top:5px;gap:6px}
+.meta div{font-size:9.5px;line-height:1.25}
+.saka{padding:6px 6px;text-align:center;color:var(--red);width:104px}
+.saka b{font:700 17px/1.1 var(--head);display:block}
+.saka .s2{font-size:10px;font-weight:700;margin-top:2px;line-height:1.25}
+.boxes{display:grid;grid-template-columns:1.15fr 1fr 1fr;border-bottom:1.5px solid var(--ink)}
+.boxes>div{padding:4px 6px;border-right:1.5px solid var(--ink);font-size:9.5px;line-height:1.3;text-align:center}
+.boxes>div:last-child{border-right:0}
+.boxes b{font:700 11px/1.15 var(--head);letter-spacing:.3px;display:block}
+/* grid */
+.grid{display:grid;border-bottom:1.5px solid var(--ink)}
+.c{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.c:nth-child(var(--cols)){}
+.wk{padding:3px 1px;text-align:center;font-size:8px;line-height:1.15;background:var(--paper);overflow-wrap:anywhere}
+.wk .mk{font-size:7px;color:var(--soft)}
+.wk .wn{color:var(--red);font-weight:700;font-size:8.5px;margin:1px 0}
+.wk .bh{font-size:7px}
+.rowlbl{padding:4px 3px 3px;line-height:1.08;overflow:hidden}
+.rowlbl .id{font:700 13px/1 var(--head);letter-spacing:.2px}
+.rowlbl .ak{font-family:var(--bali);font-size:10px;line-height:1.35}
+.rowlbl .ln{font-size:7.5px;color:#222;white-space:nowrap}
+.rowlbl.sun .id,.rowlbl.sun .ln.en{color:var(--red)}
+.cornerlbl{display:flex;align-items:center;justify-content:center;font:700 16px var(--head);color:var(--red)}
+.day{position:relative;padding:3px 2px 2px;background:#fff;cursor:pointer;min-height:76px;display:flex;flex-direction:column;overflow:hidden}
+.day.empty{background:repeating-linear-gradient(135deg,var(--paper) 0 6px,#ebe5d5 6px 7px);cursor:default}
+.day:active:not(.empty){background:var(--tint)}
+.day .t1{display:flex;justify-content:space-between;font-size:8px;line-height:1.15;color:#333;white-space:nowrap;overflow:hidden}
+.day .t2{display:flex;justify-content:space-between;font-size:8.5px;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden}
+.day .full,.day .b1.full{display:none}
+.day .t1,.day .t2{justify-content:center}
+.day .mid{display:grid;grid-template-columns:7px 1fr 12px;align-items:start;margin:2px 0 1px}
+.day .num{font:700 24px/1 var(--head);text-align:center}
+.day.red .num{color:var(--red)}
+.day .pp{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--red);font-weight:700;line-height:1}
+.day .b1{display:flex;justify-content:space-between;font-size:7.5px;line-height:1.1;color:#333;margin-top:auto}
+.day .lt{font-size:7px;text-align:center;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .moon{display:block;width:10px;height:10px;border-radius:50%}
+.moon.pur{background:var(--red)}
+.moon.til{background:#111}
+.day .ev{display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.day .ev i{display:block;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.day .ev i.k{background:#111}
+.day.today{box-shadow:inset 0 0 0 2px var(--red)}
+.day.sel{box-shadow:inset 0 0 0 2px #111}
+.ingk{padding:5px 2px;text-align:center;font:700 11px/1 var(--head);color:var(--red);letter-spacing:.4px;background:var(--paper)}
+/* lists */
+.sec{padding:7px 9px;border-bottom:1.5px solid var(--ink)}
+.sec h3{margin:0 0 4px;font:700 12px/1.2 var(--head);color:var(--red);text-decoration:underline;letter-spacing:.3px;text-transform:uppercase}
+.sec ol{margin:0;padding:0;list-style:none;font-size:11.5px;line-height:1.4}
+.sec li{display:flex;gap:6px;cursor:pointer}
+.sec li span.n{min-width:20px;text-align:right;font-weight:700}
+.sec li.red{color:var(--red)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cols2>.sec:first-child{border-right:1.5px solid var(--ink)}
+.legend{font-size:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:3px}
+.prayer{padding:10px 8px 12px;text-align:center}
+.prayer .tag{display:inline-block;background:#111;color:#fff;font-size:11px;padding:2px 10px;letter-spacing:.5px;font-family:var(--serif);font-style:italic}
+.prayer .aks{font-family:var(--bali);font-size:20px;margin-top:6px}
+.prayer .lat{font-family:var(--serif);font-size:26px;margin:2px 0}
+.prayer .sub{font-family:var(--serif);font-style:italic;font-size:12px}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;background:none;border:0;color:#bbb;font:700 12px var(--head);letter-spacing:.6px;padding:13px 4px;text-transform:uppercase}
+.tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--red)}
+.view{display:none}.view.on{display:block}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-top:3px solid var(--ink);
+  transform:translateY(102%);transition:transform .25s ease;z-index:10;padding:0 0 calc(16px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet.on{transform:none}
+.sh-top{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1.5px solid var(--ink)}
+.sh-num{font:700 46px/1 var(--head);min-width:58px;text-align:center}
+.sh-num.red{color:var(--red)}
+.sh-h{flex:1;line-height:1.25}
+.sh-h .a{font:700 17px var(--head);letter-spacing:.3px}
+.sh-h .b{font-size:12px}
+.sh-x{border:1.5px solid var(--ink);background:#fff;width:32px;height:32px;font:700 16px var(--head)}
+.evs{padding:8px 12px 0}
+.evs div{font-size:13px;padding:4px 8px;margin-bottom:5px;border-left:4px solid var(--red);background:#fff}
+.evs div.nat{border-left-color:#111}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0;margin:8px 12px;border:1.5px solid var(--ink);background:#fff}
+.kv>div{padding:5px 8px;border-bottom:1px solid #cfc7b3;font-size:12.5px}
+.kv>div:nth-child(odd){font-weight:700;background:var(--tint);border-right:1px solid #cfc7b3;white-space:nowrap}
+.kv>div:nth-last-child(-n+2){border-bottom:0}
+.kvh{margin:12px 12px 0;font:700 12px var(--head);color:var(--red);letter-spacing:.4px;text-transform:uppercase}
+/* rerainan view */
+.yl{padding:8px 10px}
+.yl h4{margin:12px 0 4px;font:700 16px var(--head);border-bottom:1.5px solid var(--ink);text-transform:uppercase}
+.yl .it{display:flex;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dotted #bdb39c;cursor:pointer}
+.yl .it .d{min-width:74px;font-weight:700}
+.yl .it.red .d{color:var(--red)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}
+.filters button{border:1.5px solid var(--ink);background:#fff;font:700 11px var(--cond);padding:5px 9px;border-radius:14px}
+.filters button.on{background:#111;color:#fff}
+/* oton */
+.ot{padding:12px}
+.ot label{font-weight:700;font-size:13px}
+.ot input{display:block;width:100%;margin:6px 0 10px;padding:10px;font:16px var(--cond);border:1.5px solid var(--ink);background:#fff}
+.ot .res{background:#fff;border:1.5px solid var(--ink);padding:10px;font-size:13px;line-height:1.5}
+.ot .big{font:700 20px var(--head)}
+.note{font-size:10.5px;color:var(--soft);padding:8px 10px;line-height:1.4}
+@media (min-width:560px){ .day{min-height:104px} .day .num{font-size:30px} .rowlbl .ln{font-size:9px}
+  .day .b1.full{display:flex} .day .t1 .full,.day .t2 .full{display:inline} .day .t1,.day .t2{justify-content:space-between} .wk{font-size:9.5px} .wk .wn{font-size:11px} }
+/* ---- v2 additions ---- */
+:root{--ok:#1f7a3a;--warn:#b35c00}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.tabs button{font-size:11px;padding:12px 2px;letter-spacing:.3px}
+.tabs button .ic{display:block;font-size:17px;line-height:1;margin-bottom:3px;letter-spacing:0}
+.pad{padding:10px 10px 12px}
+.h2{font:700 18px/1.15 var(--head);text-transform:uppercase;letter-spacing:.4px;margin:0 0 6px}
+.h3{font:700 13px/1.2 var(--head);color:var(--red);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px;text-decoration:underline}
+.card{background:#fff;border:1.5px solid var(--ink);padding:10px;margin:0 0 10px}
+.card.red{border-color:var(--red)}
+.muted{color:var(--soft)}
+.today-top{display:flex;gap:12px;align-items:center}
+.today-num{font:700 58px/0.9 var(--head);min-width:64px;text-align:center}
+.today-num.red{color:var(--red)}
+.today-h{flex:1;line-height:1.3;font-size:13px}
+.today-h .a{font:700 19px/1.15 var(--head);letter-spacing:.3px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;border:1.5px solid var(--ink);margin:2px 3px 2px 0;background:#fff;white-space:nowrap}
+.chip.r{border-color:var(--red);color:var(--red)}
+.chip.k{background:#111;color:#fff}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.w{border-color:var(--warn);color:var(--warn)}
+.gd{border-left:4px solid var(--red);background:#fff;padding:7px 9px;margin:6px 0;font-size:13px;line-height:1.4}
+.gd b{display:block;font:700 15px/1.2 var(--head);letter-spacing:.2px;margin-bottom:2px}
+.gd .pr{margin-top:4px;color:#333}
+.gd .pr::before{content:"Persiapan: ";font-weight:700}
+.gd.nat{border-left-color:#111}
+.flag{font-size:12.5px;line-height:1.4;padding:6px 9px;margin:6px 0;border:1.5px dashed var(--warn);background:#fff8ef}
+.flag b{color:var(--warn)}
+.cd{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:7px 0;border-bottom:1px dotted #bdb39c;cursor:pointer}
+.cd:last-child{border-bottom:0}
+.cd .n{font-weight:700;font-size:13.5px}
+.cd .dd{font-size:11.5px;color:var(--soft)}
+.cd .c{grid-row:span 2;text-align:center;font:700 22px/1 var(--head);min-width:54px}
+.cd .c small{display:block;font:700 9px var(--cond);color:var(--soft);letter-spacing:.3px}
+.cd .c.now{color:var(--red)}
+.ag{display:flex;gap:8px;padding:5px 0;border-bottom:1px dotted #bdb39c;font-size:12.5px;cursor:pointer}
+.ag .d{min-width:84px;font-weight:700;white-space:nowrap}
+.ag.red .d{color:var(--red)}
+.mantra{font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.5;margin:4px 0 2px}
+.btn{display:inline-block;border:1.5px solid var(--ink);background:#111;color:#fff;font:700 13px var(--cond);padding:9px 12px;border-radius:3px;text-decoration:none;cursor:pointer;margin:4px 6px 4px 0}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.redb{background:var(--red);border-color:var(--red)}
+.btn:active{opacity:.8}
+.seg{display:flex;border:1.5px solid var(--ink);margin:0 0 10px}
+.seg button{flex:1;border:0;background:#fff;font:700 12px var(--head);letter-spacing:.4px;padding:9px 4px;text-transform:uppercase}
+.seg button.on{background:#111;color:#fff}
+.hscroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll button{flex:0 0 auto;border:1.5px solid var(--ink);background:#fff;font:700 12px var(--cond);padding:7px 11px;border-radius:16px}
+.hscroll button.on{background:var(--red);border-color:var(--red);color:#fff}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.form label{font-size:11px;font-weight:700;display:block}
+.form input,.form select{width:100%;margin-top:3px;padding:8px;font:15px var(--cond);border:1.5px solid var(--ink);background:#fff;border-radius:0;-webkit-appearance:none;appearance:none}
+.form .full{grid-column:1/-1}
+.ck{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:5px 0}
+.ck input{width:18px;height:18px;margin:0;flex:0 0 auto;accent-color:#d0141c}
+.res{border-top:1.5px solid var(--ink)}
+.rs{padding:8px 0;border-bottom:1px dotted #bdb39c;cursor:pointer}
+.rs .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13.5px}
+.rs .t .st{color:var(--red);white-space:nowrap}
+.rs .w{font-size:11.5px;color:var(--soft);margin:1px 0 3px}
+.src{font-size:10.5px;color:var(--soft);line-height:1.45;margin-top:8px}
+.src a{color:var(--soft)}
+.person{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px dotted #bdb39c}
+.person .nm{font:700 15px var(--head);letter-spacing:.2px}
+.person .x{border:0;background:none;font-size:18px;color:var(--soft);padding:0 4px}
+.person .nx{grid-column:1/-1;font-size:12.5px}
+.person .nx b{color:var(--red)}
+.empty-note{font-size:12.5px;color:var(--soft);padding:6px 0}
+.sh-actions{padding:6px 12px 0}
+details.acc{border:1.5px solid var(--ink);background:#fff;margin:0 0 8px}
+details.acc summary{font:700 14px var(--head);letter-spacing:.3px;padding:9px 10px;cursor:pointer;list-style:none}
+details.acc summary::after{content:"＋";float:right}
+details.acc[open] summary::after{content:"－"}
+details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
+.step{padding:6px 0;border-top:1px dotted #bdb39c}
+.step b{font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:8px 14px;border-radius:16px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.month{font-size:23px}
+</style>
+</head>
+<body>
+<div class="frame"><div class="inner">
+  <div class="greet"><div class="aks">ᬒᬁᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</div><div class="lat">Om, Swastyastu</div></div>
+
+  <!-- HARI INI -->
+  <section class="view on" id="v-home"><div class="pad" id="home"></div></section>
+
+  <!-- KALENDER -->
+  <section class="view" id="v-cal">
+    <div class="hdr">
+      <div class="title">
+        <div class="navrow">
+          <button class="nav" id="prev" aria-label="Bulan sebelumnya">‹</button>
+          <div class="month" id="mtitle"></div>
+          <button class="nav" id="next" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="meta"><div id="mleft"></div><div id="mright" style="text-align:right"></div></div>
+      </div>
+      <div class="saka" id="msaka"></div>
+    </div>
+    <div class="boxes" id="mboxes"></div>
+    <div class="grid" id="grid"></div>
+    <div class="sec"><div class="legend">
+      <span><i style="background:var(--red)"></i>Purnama</span><span><i style="background:#111"></i>Tilem</span>
+      <span><i style="background:var(--red);width:6px;height:6px"></i>Rerainan</span><span><i style="background:#111;width:6px;height:6px"></i>Kajeng Kliwon</span>
+      <span style="color:var(--red);font-weight:700">7</span><span>= penanggal/pangelong</span>
+    </div></div>
+    <div class="sec"><h3>Tgl. Rerainan / Hari Suci Hindu</h3><ol id="lrr"></ol></div>
+    <div class="cols2">
+      <div class="sec"><h3>Hari Libur, Cuti &amp; Fakultatif</h3><ol id="lhol"></ol></div>
+      <div class="sec"><h3>Tgl. Hari Peringatan</h3><ol id="lper"></ol></div>
+    </div>
+    <div class="sec"><h3>Purnama &amp; Tilem</h3><ol id="lpt"></ol></div>
+    <div class="prayer"><span class="tag">Doa Paramasanthi</span>
+      <div class="aks">ᬒᬁᬰᬵᬦ᭄ᬢᬶᬄᬰᬵᬦ᭄ᬢᬶᬄᬰᬵᬦ᭄ᬢᬶᬄᬑᬁ</div>
+      <div class="lat">Oṁ, Śāntiḥ, Śāntiḥ, Śāntiḥ, Oṁ</div>
+      <div class="sub">Semoga senantiasa dalam damai atas karunia Hyang Widhi</div></div>
+  </section>
+
+  <!-- CARI -->
+  <section class="view" id="v-find"><div class="pad">
+    <div class="seg"><button data-m="dew" class="on">Hari baik upacara</button><button data-m="q">Cari tanggal</button></div>
+    <div id="find-dew">
+      <div class="hscroll" id="cer"></div>
+      <div class="form">
+        <div><label for="f-from">Dari</label><input type="date" id="f-from"></div>
+        <div><label for="f-to">Sampai</label><input type="date" id="f-to"></div>
+      </div>
+      <label class="ck"><input type="checkbox" id="f-wk"> Hanya Sabtu, Minggu &amp; hari libur (agar keluarga bisa hadir)</label>
+      <label class="ck"><input type="checkbox" id="f-star"> Hanya hari bertanda ★ (faktor pendukung lebih banyak)</label>
+      <div id="dew-info"></div>
+      <div class="res" id="dew-res"></div>
+    </div>
+    <div id="find-q" style="display:none">
+      <div class="form">
+        <div class="full"><label for="q-t">Nama rerainan (mis. Tumpek, Purnama Kapat)</label><input type="search" id="q-t" placeholder="Ketik untuk mencari…" autocomplete="off"></div>
+        <div><label for="q-s">Saptawara</label><select id="q-s"></select></div>
+        <div><label for="q-p">Pancawara</label><select id="q-p"></select></div>
+        <div><label for="q-w">Wuku</label><select id="q-w"></select></div>
+        <div><label for="q-ss">Sasih</label><select id="q-ss"></select></div>
+        <div><label for="q-tr">Triwara</label><select id="q-tr"></select></div>
+        <div><label for="q-x">Lainnya</label><select id="q-x">
+          <option value="">Semua hari</option><option value="pur">Purnama</option><option value="til">Tilem</option>
+          <option value="kk">Kajeng Kliwon</option><option value="pg">Penanggal (bulan terang)</option><option value="pl">Pangelong (bulan gelap)</option>
+          <option value="hol">Hari libur nasional</option></select></div>
+      </div>
+      <div class="res" id="q-res"></div>
+    </div>
+  </div></section>
+
+  <!-- RERAINAN -->
+  <section class="view" id="v-rr">
+    <div class="pad" style="padding-bottom:0">
+      <div class="card"><b>📅 Masukkan ke kalender HP</b><div class="muted" style="font-size:12.5px;margin:3px 0 4px">Dengan pengingat pukul 18.00 sehari sebelumnya. Buka tautan lalu pilih “Tambahkan”.</div>
+        <a class="btn" href="rerainan-utama.ics" data-ext>Rerainan utama</a><a class="btn ghost" href="rerainan.ics" data-ext>Semua rerainan</a></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="yl" id="ylist"></div>
+  </section>
+
+  <!-- SAYA -->
+  <section class="view" id="v-me"><div class="pad" id="me">
+    <div class="h2">Keluarga &amp; Otonan</div>
+    <div id="fam"></div>
+    <div class="form" style="margin-top:8px">
+      <div><label for="p-n">Nama</label><input id="p-n" placeholder="mis. Putu" maxlength="24"></div>
+      <div><label for="p-d">Tanggal lahir</label><input type="date" id="p-d" min="1900-01-01" max="2027-12-31"></div>
+    </div>
+    <button class="btn" id="p-add">＋ Tambah anggota keluarga</button>
+    <div id="p-prev"></div>
+
+    <div class="h3">🔔 Pengingat lewat Telegram</div>
+    <div class="card">
+      <div style="font-size:12.5px;margin-bottom:4px">Bot mengirim pesan untuk hari-hari yang dipilih:</div>
+      <label class="ck"><input type="checkbox" data-c="u" checked> Rerainan utama (Galungan, Kuningan, Nyepi, Saraswati, Pagerwesi, Siwaratri…)</label>
+      <label class="ck"><input type="checkbox" data-c="p" checked> Purnama &amp; Tilem</label>
+      <label class="ck"><input type="checkbox" data-c="k" checked> Kajeng Kliwon</label>
+      <label class="ck"><input type="checkbox" data-c="t"> Tumpek</label>
+      <label class="ck"><input type="checkbox" data-c="b"> Buda Wage, Buda Kliwon, Anggara Kasih, Bhatara Sri</label>
+      <label class="ck"><input type="checkbox" data-c="o" checked> Otonan anggota keluarga di atas</label>
+      <div style="font-size:12.5px;margin:8px 0 2px">Waktu pengiriman (WITA):</div>
+      <label class="ck"><input type="checkbox" data-t="s" checked> Sehari sebelumnya, pukul 18.00 (untuk persiapan)</label>
+      <label class="ck"><input type="checkbox" data-t="p" checked> Pada harinya, pukul 05.30</label>
+      <button class="btn redb" id="rem-go">Aktifkan pengingat di bot</button>
+      <div class="src">Tombol ini membuka chat bot. Ketuk <b>Mulai/Start</b> bila diminta. Ubah atau hentikan kapan saja dengan /pengingat atau /stop.</div>
+    </div>
+
+    <div class="h3">🙏 Panduan Sembahyang</div>
+    <details class="acc"><summary>Puja Trisandhya</summary><div class="bd">
+      Dilakukan tiga kali sehari: pagi (± 06.00), siang (± 12.00) dan sore (± 18.00). Bait pertama adalah mantra Gayatri:
+      <div class="mantra">Om bhūr bhuvaḥ svaḥ, tat savitur vareṇyaṁ, bhargo devasya dhīmahi, dhiyo yo naḥ pracodayāt.</div>
+      <span class="muted">Artinya: kami memuja kecemerlangan Hyang Widhi, semoga Beliau menerangi pikiran kami.</span>
+    </div></details>
+    <details class="acc"><summary>Kramaning Sembah (urutan sembahyang)</summary><div class="bd">
+      <div class="step"><b>1. Sembah puyung (tangan kosong)</b><div class="mantra">Om ātma tattvātmā śuddha mām svāhā</div></div>
+      <div class="step"><b>2. Dengan bunga, kepada Hyang Widhi sebagai Sang Hyang Āditya (Surya)</b><div class="mantra">Om ādityasya paraṁ jyoti, rakta teja namo'stu te, śveta paṅkaja madhyastha, bhāskarāya namo'stu te</div></div>
+      <div class="step"><b>3. Dengan kwangen/bunga, kepada Ista Dewata</b><div class="mantra">Om namo devāya adhiṣṭhānāya, sarva vyāpi vai śivāya, padmāsana eka pratiṣṭhāya, ardhanareśvaryai namo namaḥ</div></div>
+      <div class="step"><b>4. Dengan kwangen/bunga, memohon waranugraha</b><div class="mantra">Om anugraha manoharaṁ, deva dattānugrahaka, arcanaṁ sarva pūjanaṁ, namaḥ sarvānugrahaka. Om deva devī mahāsiddhi, yajñāṅga nirmalātmaka, lakṣmī siddhiśca dīrghāyuḥ, nirvighna sukha vṛddhiśca</div></div>
+      <div class="step"><b>5. Sembah puyung penutup</b><div class="mantra">Om deva sūkṣma paramācintyāya namaḥ svāhā</div></div>
+      <div class="src">Setelah sembahyang: nunas tirta (diperciki tiga kali, diminum tiga kali, diraup tiga kali) dan bija. Teks mantra dapat sedikit berbeda menurut sumber dan daerah.</div>
+    </div></details>
+    <details class="acc"><summary>Ingkel: kegiatan yang dihindari tiap wuku</summary><div class="bd" id="ingkel-info"></div></details>
+    <div class="note">Data: Desember 2026 – Desember 2027. Perhitungan wewaran, sasih dan rerainan diperiksa terhadap kalender Bali cetak dan kalenderbali.com. Untuk dewasa upacara yang pasti, mohon petunjuk sulinggih atau pemangku setempat.</div>
+  </div></section>
+</div></div>
+
+<nav class="tabs">
+  <button data-v="v-home" class="on"><span class="ic">☀</span>Hari ini</button>
+  <button data-v="v-cal"><span class="ic">▦</span>Kalender</button>
+  <button data-v="v-find"><span class="ic">⌕</span>Cari</button>
+  <button data-v="v-rr"><span class="ic">✿</span>Rerainan</button>
+  <button data-v="v-me"><span class="ic">♡</span>Saya</button>
+</nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = __DATA__;
+const BOT = 'AksaraBaliBot';
+const N = Object.assign({}, DATA.names, {
+  bulan:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],
+  gatsu:["Ichi Gatsu","Ni Gatsu","San Gatsu","Shi Gatsu","Go Gatsu","Roku Gatsu","Shichi Gatsu","Hachi Gatsu","Ku Gatsu","Jū Gatsu","Jūichi Gatsu","Jūni Gatsu"],
+  hijri:["Muharram","Safar","Rabiul Awal","Rabiul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Sya'ban","Ramadan","Syawal","Dzulkaidah","Dzulhijjah"],
+  hok:["Cia Gwe","Ji Gwe","Sa Gwe","Si Gwe","Go Gwe","Lak Gwe","Cit Gwe","Pe Gwe","Kau Gwe","Cap Gwe","Cap It Gwe","Cap Ji Gwe"],
+  hari:["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],
+  aks:["ᬫᬶᬗ᭄ᬕᬸ","ᬲᬾᬦᬶᬦ᭄","ᬲᬾᬮᬲ","ᬭᬩᬸ","ᬓᬫᬶᬲ᭄","ᬚᬸᬫᬢ᭄","ᬲᬩ᭄ᬢᬸ"],
+  en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+  jp:["Nichiyōbi","Getsuyōbi","Kayōbi","Suiyōbi","Mokuyōbi","Kin'yōbi","Doyōbi"],
+  hk:["Sing Chi Rek","Sing Chi Ik","Sing Chi El","Sing Chi San","Sing Chi She","Sing Chi U","Sing Chi Lioek"]
+});
+const SASIH_ALL=["Kasa","Karo","Ketiga","Kapat","Kelima","Kenam","Kepitu","Kewulu","Kesanga","Kedasa","Jiyestha","Mala Jiyestha","Sadha"];
+const TRI_SHORT=["Pasah","G.Tegeh","Kajeng"];
+const INGKEL_OBJ={Wong:"manusia",Sato:"binatang berkaki empat",Mina:"ikan",Manuk:"burung dan unggas",Taru:"pohon dan kayu",Buku:"tanaman beruas (bambu, tebu, dll.)"};
+const days=DATA.days, byDate={}, idxOf={}; days.forEach((d,i)=>{byDate[d.d]=d;idxOf[d.d]=i;});
+const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const haptic=()=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}};
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200);}
+function localToday(){const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,n.getDate());}
+const TODAY=localToday();
+const dOf=k=>new Date(k+'T00:00:00');
+const addDays=(k,n)=>{const t=dOf(k);t.setDate(t.getDate()+n);return iso(t.getFullYear(),t.getMonth()+1,t.getDate());};
+const diffDays=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
+function fmt(k,o={}){const t=dOf(k);return `${o.long?N.hari[t.getDay()]+', ':o.short?N.hari[t.getDay()].slice(0,3)+', ':''}${t.getDate()} ${o.mshort?N.bulan[t.getMonth()].slice(0,3):N.bulan[t.getMonth()]}${o.noy?'':' '+t.getFullYear()}`;}
+// the day used as "today" for lists: clamp into data range
+const BASE = TODAY<DATA.first?DATA.first:TODAY>DATA.last?DATA.last:TODAY;
+
+// months available
+const MONTHS=[];{let y=+DATA.first.slice(0,4),m=+DATA.first.slice(5,7)-1;const ly=+DATA.last.slice(0,4),lm=+DATA.last.slice(5,7)-1;while(y<ly||(y===ly&&m<=lm)){MONTHS.push([y,m]);m++;if(m>11){m=0;y++;}}}
+let mi=Math.max(0,MONTHS.findIndex(([y,m])=>y===+BASE.slice(0,4)&&m===+BASE.slice(5,7)-1));
+
+// ---- wariga helpers ----
+const RANGDA_TIGA=new Set([6,7,14,15,22,23]);   // Wariga, Warigadean, Pujut, Pahang, Menail, Prangbakat
+const TANPA_GURU=new Set([5,11,19,27]);         // Gumbreg, Kuningan, Medangkungan, Klawu
+const isUncal=d=>d.pw>=73&&d.pw<=108;           // Galungan .. Buda Kliwon Pegatwakan
+const ingkel=d=>N.ingkel[d.wuku%6];
+const isKK=d=>d.t===2&&d.p===4;
+function isRed(d){return d.s===0||!!d.hol}
+function guideFor(name){return DATA.guide.find(g=>name.startsWith(g[0]));}
+const MAJOR=/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak)/;
+const CAT={u:/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak|Sugihan|Penampahan|Penyekeban|Penyajaan|Umanis Galungan|Banyu Pinaruh|Buda Kliwon Pegatwakan)/,
+  p:/^(Purnama|Tilem)/,k:/^Kajeng Kliwon/,t:/^Tumpek/,b:/^(Buda |Anggara Kasih|Hari Bhatara Sri)/};
+function pawOf(k){const n=Math.round((Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-Date.UTC(2026,11,6))/864e5);return(((n+35)%210)+210)%210;}
+function nextOton(birth,from){const n=diffDays(birth,from);if(n<=0)return birth;const r=n%210;return r===0?from:addDays(from,210-r);}
+
+// ---- storage (Telegram CloudStorage syncs across devices; localStorage as fallback) ----
+const cloudOK=()=>tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9');
+const store={
+  get(k){return new Promise(res=>{const loc=localStorage.getItem(k);if(!cloudOK())return res(loc);
+    try{tg.CloudStorage.getItem(k,(e,v)=>res(v||loc));}catch(e){res(loc);}});},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){} if(cloudOK()){try{tg.CloudStorage.setItem(k,v);}catch(e){}}}
+};
+let FAMILY=[];
+
+// ================= HARI INI =================
+function evList(d){
+  const out=[];
+  if(d.hol) out.push({t:d.hol,c:'nat'});
+  if(d.cuti) out.push({t:d.cuti,c:'nat'});
+  d.rr.forEach(t=>out.push({t,c:''}));
+  if(d.fak) d.fak.forEach(f=>out.push({t:'Hari Fakultatif: '+f,c:'nat'}));
+  if(d.per) out.push({t:d.per,c:'nat'});
+  return out;
+}
+function guideHTML(d){
+  let h='';
+  d.rr.forEach(t=>{const g=guideFor(t);h+=`<div class="gd"><b>${esc(t)}</b>${g?esc(g[1])+(g[2]?`<div class="pr">${esc(g[2])}</div>`:''):''}</div>`;});
+  if(d.hol) h+=`<div class="gd nat"><b>${esc(d.hol)}</b>Hari libur nasional</div>`;
+  if(d.cuti) h+=`<div class="gd nat"><b>${esc(d.cuti)}</b>Cuti bersama</div>`;
+  return h;
+}
+function flagsHTML(d){
+  let h='';
+  if(isUncal(d)){const end=days.slice(idxOf[d.d]).find(x=>x.pw===108);
+    h+=`<div class="flag"><b>Masa Uncal Balung</b>${end?' (sampai '+fmt(end.d,{noy:1})+')':''}: umat dianjurkan menunda yadnya besar kecuali yang tidak dapat ditunda.</div>`;}
+  if(RANGDA_TIGA.has(d.wuku)) h+=`<div class="flag"><b>Rangda Tiga</b> (wuku ${N.wuku[d.wuku]}): tidak baik untuk pawiwahan.</div>`;
+  const ik=ingkel(d); h+=`<div class="flag" style="border-color:#bdb39c;background:#fff"><b style="color:var(--ink)">Ingkel ${ik}</b>: minggu ini kurang baik memulai kegiatan yang berkaitan dengan ${INGKEL_OBJ[ik]}.</div>`;
+  return h;
+}
+function upcoming(){
+  const from=idxOf[BASE], out=[];
+  const find=(label,pred)=>{for(let i=from;i<days.length;i++){if(pred(days[i])){out.push({label:typeof label==='function'?label(days[i]):label,d:days[i].d});return;}}};
+  [['Hari Raya Galungan',/^Hari Raya Galungan/],['Hari Raya Kuningan',/^Hari Raya Kuningan/],['Hari Raya Nyepi',/^Hari Raya Nyepi/],
+   ['Hari Siwaratri',/^Hari Siwaratri/],['Hari Saraswati',/^Hari Saraswati/],['Hari Raya Pagerwesi',/^Hari Raya Pagerwesi/]]
+   .forEach(([l,re])=>find(l,d=>d.rr.some(t=>re.test(t))));
+  find(d=>'Purnama Sasih '+d.sas,d=>d.pur);
+  find(d=>'Tilem Sasih '+d.sas,d=>d.til);
+  find(d=>d.rr.find(t=>/^Kajeng Kliwon/.test(t)),isKK);
+  find(d=>d.rr.find(t=>/^Tumpek|Kuningan/.test(t))||'Tumpek',d=>d.s===6&&d.p===4);
+  FAMILY.forEach(p=>{const k=nextOton(p.b,BASE);out.push({label:'Otonan '+p.n,d:k,oton:1});});
+  return out.sort((a,b)=>a.d<b.d?-1:1);
+}
+function renderHome(){
+  const d=byDate[BASE], t=dOf(BASE);
+  const outside=TODAY!==BASE;
+  let h='';
+  if(outside) h+=`<div class="flag">Tanggal hari ini berada di luar jangkauan data (Des 2026 – Des 2027). Ditampilkan: ${fmt(BASE)}.</div>`;
+  h+=`<div class="card${d.rr.length||d.hol?' red':''}"><div class="today-top"><div class="today-num${isRed(d)?' red':''}">${t.getDate()}</div>
+    <div class="today-h"><div class="a">${N.hari[d.s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()}</div>
+    ${N.sapta[d.s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}<br>
+    Sasih ${d.sas} · ${d.pg} ${d.tt} · Saka ${d.saka}</div></div>
+    <div style="margin-top:6px">${d.pur?'<span class="chip r">● Purnama</span>':''}${d.til?'<span class="chip k">● Tilem</span>':''}${isKK(d)?'<span class="chip k">Kajeng Kliwon</span>':''}
+    <span class="chip">${N.tri[d.t]}</span><span class="chip">Urip ${d.u[0]+d.u[1]}</span><span class="chip">Lintang ${N.lintang[d.l]}</span></div>
+    ${guideHTML(d)||'<div class="muted" style="font-size:12.5px;margin-top:6px">Tidak ada rerainan khusus hari ini. Canang dan sembahyang Trisandhya tetap dilaksanakan.</div>'}
+    ${flagsHTML(d)}
+    <button class="btn ghost" data-open="${d.d}" style="margin-top:6px">Detail lengkap hari ini</button>
+  </div>`;
+  // tomorrow
+  const tm=byDate[addDays(BASE,1)];
+  if(tm&&(tm.rr.length||tm.hol)){h+=`<div class="h3">Besok · ${fmt(tm.d,{long:1,noy:1})}</div>${guideHTML(tm)}`;}
+  // countdowns
+  h+=`<div class="h3">Hari suci berikutnya</div><div class="card">`;
+  upcoming().forEach(u=>{const n=diffDays(BASE,u.d);
+    h+=`<div class="cd" data-open="${u.d}"><div class="n">${u.oton?'🎂 ':''}${esc(u.label)}</div><div class="c${n===0?' now':''}">${n===0?'HARI INI':n}${n?'<small>hari lagi</small>':''}</div><div class="dd">${fmt(u.d,{long:1})}</div></div>`;});
+  if(!FAMILY.length) h+=`<div class="empty-note">Tambahkan tanggal lahir keluarga di tab <b>Saya</b> untuk melihat otonan di sini.</div>`;
+  h+=`</div>`;
+  // agenda
+  h+=`<div class="h3">14 hari ke depan</div><div class="card">`;
+  let any=0;
+  for(let i=1;i<=14;i++){const k=addDays(BASE,i), x=byDate[k]; if(!x) break;
+    const items=[...x.rr, x.hol, x.cuti].filter(Boolean); if(!items.length) continue; any=1;
+    h+=`<div class="ag${isRed(x)||x.rr.some(t=>MAJOR.test(t))?' red':''}" data-open="${k}"><span class="d">${fmt(k,{short:1,noy:1,mshort:1})}</span><span>${esc(items.join(' · '))}</span></div>`;}
+  if(!any) h+='<div class="empty-note">Tidak ada rerainan dalam 14 hari ke depan.</div>';
+  h+=`</div>`;
+  h+=`<div class="card"><b>🔔 Ingin diingatkan?</b><div style="font-size:12.5px;margin:3px 0">Bot dapat mengirim pengingat sehari sebelumnya dan pada pagi harinya.</div><button class="btn redb" data-go="v-me">Atur pengingat</button></div>`;
+  document.getElementById('home').innerHTML=h;
+}
+
+// ================= KALENDER =================
+function jawaYear(d){return d.hj[2]+512;}
+function buddhaYear(d){return d.d>='2027-05-20'?2571:2570;}
+function hokYear(d){return d.cn[3]===2026?'Pia Ngo (Kuda) 2577':'Teng Bi (Kambing) 2578';}
+function uniq(a){return [...new Set(a)]}
+function renderMonth(){
+  const [y,m]=MONTHS[mi];
+  const first=new Date(y,m,1), nd=new Date(y,m+1,0).getDate(), off=first.getDay();
+  const pre=`${y}-${pad(m+1)}-`, ms=days.filter(d=>d.d.startsWith(pre));
+  document.getElementById('mtitle').textContent=`${N.bulan[m]} ${y}`;
+  document.getElementById('prev').style.visibility=mi>0?'visible':'hidden';
+  document.getElementById('next').style.visibility=mi<MONTHS.length-1?'visible':'hidden';
+  const hm=uniq(ms.map(d=>N.hijri[d.hj[1]-1]));
+  document.getElementById('mleft').innerHTML=`${hm.join(' – ')}<br>Tahun Jawa ${uniq(ms.map(jawaYear)).join('–')} · Arab ${uniq(ms.map(d=>d.hj[2])).join('–')} H`;
+  document.getElementById('mright').innerHTML=`Rasi:<br>${uniq(ms.map(d=>d.rs[0])).join(' – ')}`;
+  const sakas=uniq(ms.map(d=>d.saka));
+  document.getElementById('msaka').innerHTML=`<b>SAKA : ${sakas.join(' / ')}</b><div class="s2">Sasih ${uniq(ms.map(d=>d.sas)).join(' – ')}${sakas.length>1?'<br>Nyepi 8 Maret':''}</div>`;
+  const cm=uniq(ms.map(d=>(d.cn[2]?'Lun ':'')+N.hok[d.cn[1]-1]));
+  document.getElementById('mboxes').innerHTML=
+    `<div><b>${cm.join(' · ').toUpperCase()}</b>${uniq(ms.map(hokYear)).join(' / ')}</div>`+
+    `<div><b>${N.gatsu[m].toUpperCase()}</b>Kōki ${y+660}</div>`+
+    `<div><b>BUDDHA</b>Pari-Nibbana ${uniq(ms.map(buddhaYear)).join('/')}</div>`;
+  const weeks=Math.ceil((off+nd)/7);
+  const g=document.getElementById('grid');
+  g.style.gridTemplateColumns=`minmax(60px,0.9fr) repeat(${weeks},minmax(0,1fr))`;
+  let h='<div class="c cornerlbl">WUKU</div>';
+  const jan1off=new Date(y,0,1).getDay();
+  const repDay=w=>byDate[iso(y,m+1,Math.min(Math.max(1,w*7-off+1),nd))];
+  for(let w=0;w<weeks;w++){
+    const dnum=Math.min(Math.max(1,w*7-off+1),nd), d=repDay(w);
+    const doy=Math.round((new Date(y,m,dnum)-new Date(y,0,1))/864e5);
+    const wkno=Math.floor((doy+jan1off)/7)+1;
+    h+=`<div class="c wk"><div class="mk">Minggu ke ${wkno}</div><div class="wn">${d.wuku+1}. ${N.wuku[d.wuku]}</div><div class="bh">Bhatara ${N.dewa[d.wuku]}</div></div>`;
+  }
+  for(let r=0;r<7;r++){
+    h+=`<div class="c rowlbl${r===0?' sun':''}"><div class="id">${N.hari[r].toUpperCase()}</div><div class="ak">${N.aks[r]}</div><div class="ln">${N.sapta[r]}</div><div class="ln en">${N.en[r]}</div><div class="ln">${N.jp[r]}</div><div class="ln">${N.hk[r]}</div></div>`;
+    for(let w=0;w<weeks;w++){
+      const dn=w*7+r-off+1;
+      if(dn<1||dn>nd){h+='<div class="c day empty"></div>';continue;}
+      const k=iso(y,m+1,dn), d=byDate[k];
+      const kk=isKK(d), hasRR=d.rr.some(t=>!/^Kajeng Kliwon|^Purnama|^Tilem/.test(t));
+      h+=`<div class="c day${isRed(d)?' red':''}${k===TODAY?' today':''}" data-d="${k}">
+        <div class="t1"><span>${TRI_SHORT[d.t]}</span><span class="full">${N.jejepan[d.j]}</span></div>
+        <div class="t2"><span class="full">${N.sad[d.sd]}</span><span>${N.panca[d.p]}</span></div>
+        <div class="mid"><div class="ev">${hasRR?'<i></i>':''}${kk?'<i class="k"></i>':''}</div>
+        <div class="num">${dn}</div>
+        <div class="pp">${d.pur?'<span class="moon pur"></span>':d.til?'<span class="moon til"></span>':''}<span>${d.tt}</span></div></div>
+        <div class="b1 full"><span>${N.dasa[d.ds]}</span><span>${d.dw}</span></div>
+        <div class="b1 full" style="margin-top:0"><span>${N.asta[d.a]}</span><span>${N.sanga[d.sg]}</span></div>
+        <div class="lt">${N.lintang[d.l]}</div>
+      </div>`;
+    }
+  }
+  h+='<div class="c ingk">INGKEL</div>';
+  for(let w=0;w<weeks;w++) h+=`<div class="c ingk">${ingkel(repDay(w)).toUpperCase()}</div>`;
+  g.innerHTML=h;
+  const li=(d,t,red)=>`<li class="${red?'red':''}" data-d="${d.d}"><span class="n">${+d.d.slice(8)}.</span><span>${esc(t)}</span></li>`;
+  document.getElementById('lrr').innerHTML=ms.filter(d=>d.rr.length).map(d=>li(d,d.rr.join(' · '),d.rr.some(t=>/Galungan|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri/.test(t)))).join('')||'<li>—</li>';
+  document.getElementById('lhol').innerHTML=ms.filter(d=>d.hol||d.cuti||d.fak).map(d=>li(d,[d.hol,d.cuti,d.fak?'Fakultatif: '+d.fak.join(', '):''].filter(Boolean).join(' · '),!!d.hol)).join('')||'<li>—</li>';
+  document.getElementById('lper').innerHTML=ms.filter(d=>d.per).map(d=>li(d,d.per,false)).join('')||'<li>—</li>';
+  document.getElementById('lpt').innerHTML=ms.filter(d=>d.pur||d.til).map(d=>li(d,(d.pur?'Purnama':'Tilem')+' Sasih '+d.sas+(d.ng?' (ngunaratri '+d.tt+')':''),d.pur)).join('');
+}
+function kv(rows){return '<div class="kv">'+rows.map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('')+'</div>'}
+function shareText(d){
+  const t=dOf(d.d);
+  return `${N.hari[d.s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()} — ${N.sapta[d.s]} ${N.panca[d.p]} wuku ${N.wuku[d.wuku]}, sasih ${d.sas}`+(d.rr.length?`\n${d.rr.join(' · ')}`:'');
+}
+function openDay(k){
+  const d=byDate[k]; if(!d) return;
+  const t=dOf(k), s=d.s;
+  document.querySelectorAll('.day.sel').forEach(e=>e.classList.remove('sel'));
+  const el=document.querySelector(`.day[data-d="${k}"]`); if(el) el.classList.add('sel');
+  const extra=evList(d).filter(e=>e.c==='nat'&&!/^Hari Raya Natal|^Cuti/.test(e.t)&&e.t!==d.hol);
+  const tithiTxt=d.ng?`${d.pg} ${d.tt} (ngunaratri)`:`${d.pg} ${d.tt}`;
+  const famOton=FAMILY.filter(p=>pawOf(p.b)===d.pw);
+  document.getElementById('sheet').innerHTML=`
+   <div class="sh-top"><div class="sh-num${isRed(d)?' red':''}">${t.getDate()}</div>
+     <div class="sh-h"><div class="a">${N.hari[s]}, ${t.getDate()} ${N.bulan[t.getMonth()]} ${t.getFullYear()}</div>
+     <div class="b">${N.sapta[s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}${d.pur?' · <b style="color:var(--red)">Purnama</b>':''}${d.til?' · <b>Tilem</b>':''}</div></div>
+     <button class="sh-x" id="shx" aria-label="Tutup">✕</button></div>
+   <div class="evs" style="padding-bottom:4px">${guideHTML(d)}${extra.map(e=>`<div class="gd nat">${esc(e.t)}</div>`).join('')}
+     ${famOton.map(p=>`<div class="gd"><b>🎂 Otonan ${esc(p.n)}</b>${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}</div>`).join('')}
+     ${flagsHTML(d)}</div>
+   <div class="sh-actions"><button class="btn ghost" id="sh-share">↗ Bagikan</button><button class="btn ghost" id="sh-find">Hari baik di sekitar tanggal ini</button></div>
+   <div class="kvh">Sasih &amp; Saka</div>
+   ${kv([['Sasih',`Sasih ${d.sas}`],['Penanggal / Pangelong',tithiTxt],['Tahun Saka',d.saka],['Rasi',`${d.rs[2]}. ${d.rs[0]} Rasi (${d.rs[1]})`]])}
+   <div class="kvh">Pawukon</div>
+   ${kv([['Wuku',`${d.wuku+1}. ${N.wuku[d.wuku]}`],['Bhatara',N.dewa[d.wuku]],['Ingkel',ingkel(d)],['Jejepan',N.jejepan[d.j]],
+        ['Urip',`${d.u[0]} + ${d.u[1]} = ${d.u[0]+d.u[1]}`],['Watek',`${N.madya[d.wm]} – ${N.alit[d.wa]}`],['Lintang',N.lintang[d.l]]])}
+   <div class="kvh">Wewaran</div>
+   ${kv([['Ekawara',d.ek||'—'],['Dwiwara',d.dw],['Triwara',N.tri[d.t]],['Caturwara',N.catur[d.c]],['Pancawara',N.panca[d.p]],
+        ['Sadwara',N.sad[d.sd]],['Saptawara',N.sapta[s]],['Astawara',N.asta[d.a]],['Sangawara',N.sanga[d.sg]],['Dasawara',N.dasa[d.ds]]])}
+   <div class="kvh">Kalender lain</div>
+   ${kv([['Hijriah',`${d.hj[0]} ${N.hijri[d.hj[1]-1]} ${d.hj[2]} H`],['Jawa',`Tahun ${jawaYear(d)}`],
+        ['Imlek',`${d.cn[0]} ${d.cn[2]?'Lun ':''}${N.hok[d.cn[1]-1]} · ${hokYear(d)}`],['Buddha',`Pari-Nibbana ${buddhaYear(d)}`],
+        ['Hari',`${N.en[s]} · ${N.jp[s]} · ${N.hk[s]}`]])}`;
+  const sh=document.getElementById('sheet');
+  sh.classList.add('on');document.getElementById('scrim').classList.add('on');sh.scrollTop=0;
+  document.getElementById('shx').onclick=closeSheet;
+  document.getElementById('sh-share').onclick=()=>{
+    const txt=shareText(d), url=location.href.split('#')[0];
+    if(tg&&tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}`);
+    else if(navigator.share) navigator.share({text:txt,url}).catch(()=>{});
+    else {navigator.clipboard&&navigator.clipboard.writeText(txt+'\n'+url);toast('Teks disalin');}
+  };
+  document.getElementById('sh-find').onclick=()=>{closeSheet();const f=addDays(k,-14)<DATA.first?DATA.first:addDays(k,-14), to=addDays(k,30)>DATA.last?DATA.last:addDays(k,30);
+    document.getElementById('f-from').value=f;document.getElementById('f-to').value=to;setFindMode('dew');showView('v-find');renderDewasa();};
+  if(tg&&tg.BackButton) tg.BackButton.show();
+  haptic();
+}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on');
+  if(tg&&tg.BackButton) tg.BackButton.hide();
+}
+
+// ================= CARI: HARI BAIK =================
+const SRC={
+  J:'<a href="https://ojs.uhnsugriwa.ac.id/index.php/PJAH/article/download/5050/3320" data-ext>Jurnal Pangkaja, UHN I Gusti Bagus Sugriwa</a> (penentuan dewasa ayu pawiwahan)',
+  W:'I.B.S. Ardhana (2005), <i>Pokok-Pokok Wariga</i>, Paramita (daftar wuku Rangda Tiga & Tanpa Guru, melalui pustaka terbuka balinese-date-java-lib)',
+  R:'<a href="https://rri.co.id/denpasar/budaya/2553571/dibalik-larangan-upacara-saat-uncal-balung-ada-pesan-menghemat-energi-dan-pikiran" data-ext>RRI Denpasar: masa Uncal Balung</a>',
+  D:'detikBali, rubrik kalender Bali harian (Purnama baik untuk Dewa Yadnya; Galungan tidak baik untuk wiwaha, ngaben dan membangun rumah)',
+  I:'Ketentuan Ingkel dalam wariga (wuku dibagi 6 ingkel: Wong, Sato, Mina, Manuk, Taru, Buku)'
+};
+// each rule: test(d) -> null | {k:'x'|'w'|'g', t:text}  (x = disaring, w = perhatian, g = mendukung)
+const R={
+  rangda:d=>RANGDA_TIGA.has(d.wuku)?{k:'x',t:'Rangda Tiga'}:null,
+  tanpaGuru:d=>TANPA_GURU.has(d.wuku)?{k:'x',t:'Wuku Tanpa Guru'}:null,
+  uncalX:d=>isUncal(d)?{k:'x',t:'Uncal Balung'}:null,
+  uncalW:d=>isUncal(d)?{k:'w',t:'Uncal Balung (sebaiknya ditunda)'}:null,
+  galungan:d=>d.rr.some(t=>/^Hari Raya Galungan/.test(t))?{k:'x',t:'Hari Raya Galungan'}:null,
+  nyepi:d=>d.rr.some(t=>/^Hari Raya Nyepi/.test(t))?{k:'x',t:'Nyepi'}:null,
+  ingkel:(...names)=>d=>names.includes(ingkel(d))?{k:'x',t:'Ingkel '+ingkel(d)}:null,
+  sasihWed:d=>{const s=d.sas;
+    if(s==='Kapat'||s==='Kedasa') return {k:'g',t:'Sasih '+s+' (sangat baik)',s:2};
+    if(s==='Ketiga'||s==='Kelima'||s==='Kepitu') return {k:'g',t:'Sasih '+s+' (baik)',s:1};
+    return {k:'w',t:'Sasih '+s+' (kurang dianjurkan)',s:-1};},
+  purnama:d=>d.pur?{k:'g',t:'Purnama',s:2}:null,
+};
+const CER=[
+  {id:'wed',n:'💍 Pawiwahan',rules:[R.nyepi,R.galungan,R.rangda,R.tanpaGuru,R.uncalX,R.ingkel('Wong'),R.sasihWed],src:'JWRD',
+   note:'Disaring: Rangda Tiga, wuku Tanpa Guru, Ingkel Wong dan masa Uncal Balung (sumber jurnal), Hari Raya Galungan. Sasih dinilai menurut jurnal: Kapat & Kedasa sangat baik; Ketiga, Kelima, Kepitu baik; sasih lain kurang dianjurkan.'},
+  {id:'dewa',n:'🛕 Dewa Yadnya',rules:[R.nyepi,R.uncalW,R.purnama],src:'DR',
+   note:'Untuk upacara di pura/merajan di luar piodalan yang sudah tetap. Purnama ditandai sebagai hari baik; masa Uncal Balung ditandai sebagai perhatian.'},
+  {id:'manusa',n:'🙏 Manusa Yadnya',rules:[R.nyepi,R.uncalW],src:'R',
+   note:'Metatah, tiga bulanan, otonan besar, dll. Hanya masa Uncal Balung yang ditandai. Dewasa lengkap (mis. Karna Sula, Salah Wadi) tidak dihitung di aplikasi ini.'},
+  {id:'ngaben',n:'🔥 Ngaben',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR',
+   note:'Hari Raya Galungan disaring; masa Uncal Balung ditandai. Ngaben selalu mengikuti dewasa dari griya/sulinggih.'},
+  {id:'rumah',n:'🏠 Bangun rumah / melaspas',rules:[R.nyepi,R.galungan,R.uncalW],src:'DR',
+   note:'Hari Raya Galungan disaring (tidak baik untuk membangun rumah); masa Uncal Balung ditandai untuk upacara melaspas.'},
+  {id:'tanam',n:'🌱 Menanam',rules:[R.nyepi,R.ingkel('Taru','Buku')],src:'I',
+   note:'Disaring: Ingkel Taru (pohon) dan Ingkel Buku (tanaman beruas).'},
+  {id:'sato',n:'🐄 Ternak',rules:[R.nyepi,R.ingkel('Sato')],src:'I',note:'Membeli atau memulai memelihara hewan berkaki empat. Disaring: Ingkel Sato.'},
+  {id:'manuk',n:'🐓 Unggas',rules:[R.nyepi,R.ingkel('Manuk')],src:'I',note:'Ayam, bebek, burung. Disaring: Ingkel Manuk.'},
+  {id:'mina',n:'🐟 Ikan / kolam',rules:[R.nyepi,R.ingkel('Mina')],src:'I',note:'Memulai kolam ikan atau menangkap ikan. Disaring: Ingkel Mina.'},
+];
+let cerSel='wed';
+function renderCer(){
+  document.getElementById('cer').innerHTML=CER.map(c=>`<button class="${c.id===cerSel?'on':''}" data-cer="${c.id}">${c.n}</button>`).join('');
+}
+function renderDewasa(){
+  const c=CER.find(x=>x.id===cerSel);
+  let f=document.getElementById('f-from').value||BASE, to=document.getElementById('f-to').value||addDays(BASE,90);
+  if(f<DATA.first) f=DATA.first; if(to>DATA.last) to=DATA.last;
+  const wkOnly=document.getElementById('f-wk').checked;
+  const excl={}; const list=[];
+  for(let i=idxOf[f]??0;i<days.length&&days[i].d<=to;i++){
+    const d=days[i]; if(d.d<f) continue;
+    if(wkOnly&&!(d.s===0||d.s===6||d.hol||d.cuti)) continue;
+    const res=c.rules.map(r=>r(d)).filter(Boolean);
+    const x=res.filter(r=>r.k==='x');
+    if(x.length){x.forEach(r=>{const key=r.t.replace(/ \(.*/,'');excl[key]=(excl[key]||0)+1;});continue;}
+    const score=res.reduce((a,r)=>a+(r.s||0)-(r.k==='w'&&!r.s?1:0),0);
+    list.push({d,res,score});
+  }
+  if(document.getElementById('f-star').checked){const all=list.length;list.splice(0,list.length,...list.filter(x=>x.score>0));excl['tanpa ★']=all-list.length;}
+  const exTxt=Object.entries(excl).map(([k,v])=>`${k} (${v})`).join(', ');
+  document.getElementById('dew-info').innerHTML=`<div class="card" style="font-size:12.5px;line-height:1.45"><b>${c.n}</b><br>${c.note}
+    <div class="src"><b>Penting:</b> ini saringan awal, bukan dewasa ayu yang lengkap. Mohon petunjuk sulinggih/pemangku untuk menetapkan hari.<br>Sumber: ${[...c.src].map(k=>SRC[k]).join('; ')}.</div></div>
+    <div style="font-size:12.5px;margin:4px 0 6px"><b>${list.length}</b> hari tersisa${exTxt?` · disaring: ${exTxt}`:''}</div>`;
+  document.getElementById('dew-res').innerHTML=list.map(({d,res,score})=>{
+    const stars=score>0?'★'.repeat(Math.min(score,2)):'';
+    return `<div class="rs" data-open="${d.d}"><div class="t"><span>${fmt(d.d,{long:1})}</span><span class="st">${stars}</span></div>
+    <div class="w">${N.sapta[d.s]} ${N.panca[d.p]} · ${N.wuku[d.wuku]} · Sasih ${d.sas} · ${d.pg} ${d.tt}${d.hol?' · '+esc(d.hol):''}</div>
+    ${res.map(r=>`<span class="chip ${r.k==='g'?'ok':'w'}">${r.k==='g'?'✓':'!'} ${esc(r.t)}</span>`).join('')}
+    ${d.rr.filter(t=>MAJOR.test(t)||/^Purnama|^Tilem|^Kajeng/.test(t)).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')}</div>`;
+  }).join('')||'<div class="empty-note">Tidak ada hari yang cocok pada rentang ini. Coba perluas rentang tanggal.</div>';
+}
+
+// ================= CARI: TANGGAL =================
+function fillSel(id,arr,label){document.getElementById(id).innerHTML=`<option value="">${label}</option>`+arr.map((n,i)=>`<option value="${i}">${n}</option>`).join('');}
+function renderQuery(){
+  const q=document.getElementById('q-t').value.trim().toLowerCase();
+  const v=id=>document.getElementById(id).value;
+  const s=v('q-s'),p=v('q-p'),w=v('q-w'),ss=v('q-ss'),tr=v('q-tr'),x=v('q-x');
+  const any=q||s||p||w||ss||tr||x;
+  if(!any){document.getElementById('q-res').innerHTML='<div class="empty-note">Pilih atau ketik sesuatu untuk mencari. Contoh: Saptawara “Buda” + Pancawara “Kliwon”, atau ketik “Purnama”.</div>';return;}
+  const out=days.filter(d=>{
+    if(s!==''&&d.s!=+s) return false; if(p!==''&&d.p!=+p) return false; if(w!==''&&d.wuku!=+w) return false;
+    if(ss!==''&&d.sas!==SASIH_ALL[+ss]) return false; if(tr!==''&&d.t!=+tr) return false;
+    if(x==='pur'&&!d.pur) return false; if(x==='til'&&!d.til) return false; if(x==='kk'&&!isKK(d)) return false;
+    if(x==='pg'&&d.pg!=='Penanggal') return false; if(x==='pl'&&d.pg==='Penanggal') return false; if(x==='hol'&&!d.hol) return false;
+    if(q){const hay=[...d.rr,d.hol||'',d.cuti||'',d.per||'',N.wuku[d.wuku],N.sapta[d.s]+' '+N.panca[d.p]].join(' | ').toLowerCase(); if(!hay.includes(q)) return false;}
+    return true;});
+  document.getElementById('q-res').innerHTML=`<div style="font-size:12.5px;margin:6px 0"><b>${out.length}</b> hari ditemukan</div>`+
+    out.slice(0,200).map(d=>`<div class="rs" data-open="${d.d}"><div class="t"><span>${fmt(d.d,{long:1})}</span><span class="st">${d.d<BASE?'<span class="muted">lewat</span>':''}</span></div>
+      <div class="w">${N.sapta[d.s]} ${N.panca[d.p]} · ${N.wuku[d.wuku]} · Sasih ${d.sas} · ${d.pg} ${d.tt}</div>
+      ${[...d.rr,d.hol].filter(Boolean).map(t=>`<span class="chip r">${esc(t)}</span>`).join('')}</div>`).join('');
+}
+function setFindMode(m){
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  document.getElementById('find-dew').style.display=m==='dew'?'':'none';
+  document.getElementById('find-q').style.display=m==='q'?'':'none';
+}
+
+// ================= RERAINAN =================
+const FILTERS=[['Utama',/Galungan$|Kuningan|Nyepi|Saraswati|Pagerwesi|Siwaratri|Pengerupukan|Ngembak/],['Purnama/Tilem',/^Purnama|^Tilem/],['Tumpek',/^Tumpek/],['Kajeng Kliwon',/^Kajeng Kliwon/],['Buda/Anggara',/^Buda|^Anggara/],['Libur',null],['Semua',/./]];
+let fsel=0;
+function renderYear(){
+  document.getElementById('filters').innerHTML=FILTERS.map((f,i)=>`<button class="${i===fsel?'on':''}" data-f="${i}">${f[0]}</button>`).join('');
+  const re=FILTERS[fsel][1];let h='',cur='';
+  days.forEach(d=>{
+    let items;
+    if(re===null) items=[d.hol,d.cuti,d.fak?'Fakultatif: '+d.fak.join(', '):''].filter(Boolean);
+    else items=d.rr.filter(t=>re.test(t)).concat(fsel===6&&d.hol?[d.hol]:[]);
+    if(!items.length) return;
+    const ym=d.d.slice(0,7);
+    if(ym!==cur){h+=`<h4>${N.bulan[+ym.slice(5)-1]} ${ym.slice(0,4)}</h4>`;cur=ym;}
+    const t=dOf(d.d);
+    h+=`<div class="it${isRed(d)||/Galungan$|Kuningan|Nyepi|Purnama/.test(items.join())?' red':''}" data-d="${d.d}"${d.d<BASE?' style="opacity:.55"':''}><span class="d">${N.hari[t.getDay()].slice(0,3)}, ${t.getDate()}</span><span>${esc(items.join(' · '))}</span></div>`;
+  });
+  document.getElementById('ylist').innerHTML=h;
+}
+
+// ================= SAYA =================
+function birthInfo(b){
+  const p=pawOf(b), s=p%7, pc=(p+1)%5, SU=[5,4,3,7,8,6,9], PU=[5,9,7,4,8], urip=SU[s]+PU[pc], wk=Math.floor(p/7);
+  const lint=((Math.round((dOf(b)-dOf('2026-12-06'))/864e5))%35+35)%35;
+  return {p,s,pc,urip,wk,lint,txt:`${N.sapta[s]} ${N.panca[pc]}, wuku ${N.wuku[wk]}`};
+}
+function renderFamily(){
+  const el=document.getElementById('fam');
+  if(!FAMILY.length){el.innerHTML='<div class="empty-note">Belum ada data. Tambahkan nama dan tanggal lahir untuk menghitung otonan (setiap 210 hari).</div>';return;}
+  el.innerHTML=FAMILY.map((p,i)=>{const bi=birthInfo(p.b), nx=nextOton(p.b,BASE), n=diffDays(BASE,nx);
+    const ups=[nx,addDays(nx,210)].filter(k=>k<=DATA.last);
+    return `<div class="person"><div class="nm">${esc(p.n)}</div><button class="x" data-del="${i}" aria-label="Hapus">✕</button>
+    <div class="nx">Lahir ${fmt(p.b)} · <b>${bi.txt}</b><br>Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}<br>
+    Otonan berikutnya: ${ups.length?ups.map(k=>`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`).join(' · '):fmt(nx,{long:1})} ${n===0?'<b>(hari ini!)</b>':`(${n} hari lagi)`}</div></div>`;}).join('');
+}
+function previewBirth(){
+  const b=document.getElementById('p-d').value, el=document.getElementById('p-prev');
+  if(!b){el.innerHTML='';return;}
+  const bi=birthInfo(b);el.innerHTML=`<div class="muted" style="font-size:12.5px">${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · Otonan berikutnya ${fmt(nextOton(b,BASE))}</div>`;
+}
+function saveFamily(){store.set('family',JSON.stringify(FAMILY));}
+function remPayload(){
+  const c=[...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');
+  const t=[...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');
+  const births=c.includes('o')?FAMILY.slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
+  return ['r',c||'-',t||'-',...births].join('_');
+}
+
+// ================= navigation & events =================
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{showView(b.dataset.v);haptic();});
+document.getElementById('scrim').onclick=closeSheet;
+document.addEventListener('click',e=>{
+  const ext=e.target.closest('a[data-ext]');
+  if(ext){ if(tg&&tg.openLink){e.preventDefault();tg.openLink(new URL(ext.getAttribute('href'),location.href).href);} return; }
+  const go=e.target.closest('[data-go]'); if(go){showView(go.dataset.go);return;}
+  const del=e.target.closest('[data-del]');
+  if(del){const p=FAMILY[+del.dataset.del];if(confirm(`Hapus ${p.n}?`)){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();}return;}
+  const cer=e.target.closest('[data-cer]'); if(cer){cerSel=cer.dataset.cer;renderCer();renderDewasa();haptic();return;}
+  const fb=e.target.closest('#filters button'); if(fb){fsel=+fb.dataset.f;renderYear();haptic();return;}
+  const op=e.target.closest('[data-open]');
+  if(op){e.preventDefault();openDay(op.dataset.open);return;}
+  const t=e.target.closest('[data-d]'); if(!t) return;
+  const k=t.dataset.d;
+  if(t.closest('#ylist')){const i=MONTHS.findIndex(([y,m])=>y===+k.slice(0,4)&&m===+k.slice(5,7)-1);if(i>=0){mi=i;renderMonth();}}
+  openDay(k);
+});
+function go(delta){const n=mi+delta;if(n<0||n>=MONTHS.length)return;mi=n;renderMonth();haptic();}
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+document.getElementById('mtitle').onclick=()=>{const i=MONTHS.findIndex(([y,m])=>y===+BASE.slice(0,4)&&m===+BASE.slice(5,7)-1);if(i>=0){mi=i;renderMonth();}};
+let sx=null,sy=0;const gridEl=document.getElementById('grid');
+gridEl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+gridEl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);},{passive:true});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setFindMode(b.dataset.m);haptic();});
+['f-from','f-to','f-wk','f-star'].forEach(id=>document.getElementById(id).addEventListener('change',renderDewasa));
+['q-t'].forEach(id=>document.getElementById(id).addEventListener('input',renderQuery));
+['q-s','q-p','q-w','q-ss','q-tr','q-x'].forEach(id=>document.getElementById(id).addEventListener('change',renderQuery));
+document.getElementById('p-d').addEventListener('change',previewBirth);
+document.getElementById('p-add').onclick=()=>{
+  const n=document.getElementById('p-n').value.trim(), b=document.getElementById('p-d').value;
+  if(!n||!b){toast('Isi nama dan tanggal lahir');return;}
+  if(FAMILY.length>=12){toast('Maksimal 12 orang');return;}
+  FAMILY.push({n,b});saveFamily();document.getElementById('p-n').value='';document.getElementById('p-d').value='';previewBirth();
+  renderFamily();renderHome();toast('Tersimpan');haptic();
+};
+document.getElementById('rem-go').onclick=()=>{
+  const pl=remPayload(); store.set('remind',pl);
+  const url=`https://t.me/${BOT}?start=${pl}`;
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);} else window.open(url,'_blank');
+};
+document.getElementById('ingkel-info').innerHTML='Wuku dibagi ke dalam 6 ingkel yang bergiliran setiap minggu. Selama minggu ingkel tersebut, kurang baik memulai kegiatan yang berkaitan dengan:'+
+  N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${INGKEL_OBJ[k]}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
+
+// telegram
+if(tg){
+  try{
+    tg.ready(); tg.expand();
+    tg.setHeaderColor&&tg.setHeaderColor('#111111');
+    tg.setBackgroundColor&&tg.setBackgroundColor('#ddd6c4');
+    tg.BackButton&&tg.BackButton.onClick(closeSheet);
+    tg.disableVerticalSwipes&&tg.disableVerticalSwipes();
+  }catch(e){}
+}
+// init
+fillSel('q-s',N.sapta,'Semua');fillSel('q-p',N.panca,'Semua');fillSel('q-w',N.wuku.map((w,i)=>`${i+1}. ${w}`),'Semua');
+fillSel('q-ss',SASIH_ALL,'Semua');fillSel('q-tr',N.tri,'Semua');
+document.getElementById('f-from').value=BASE;
+document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addDays(BASE,120);
+['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
+renderMonth(); renderYear(); renderCer(); renderDewasa(); renderQuery(); renderFamily(); renderHome();
+Promise.all([store.get('family'),store.get('remind')]).then(([f,r])=>{
+  try{FAMILY=(JSON.parse(f||'[]')||[]).filter(p=>p&&p.n&&/^\d{4}-\d\d-\d\d$/.test(p.b));}catch(e){FAMILY=[];}
+  if(r){const [_,c,t]=r.split('_');document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));document.querySelectorAll('[data-t]').forEach(e=>e.checked=t.includes(e.dataset.t));}
+  renderFamily();renderHome();
+});
+// deep link: ?tab=... or Telegram start_param
+(()=>{const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tab');
+  const map={cari:'v-find',kalender:'v-cal',rerainan:'v-rr',saya:'v-me'};if(sp&&map[sp])showView(map[sp]);})();
+</script>
+</body>
+</html>
