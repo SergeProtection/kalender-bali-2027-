@@ -11,7 +11,7 @@ Only Python's standard library. Environment variables (Railway -> Variables):
   BOT_TOKEN   - the token from @BotFather
   WEBAPP_URL  - the GitHub Pages link of the calendar, ending in /
   DATA_DIR    - optional, where subscriptions are saved (a Railway volume, e.g. /data)
-  PORT        - optional; if set, a small web server takes POST /sync from the Mini App
+  PORT        - optional; if set, a small web server takes POST /sync and /pull from the app
                 (birthdays and reminder settings, checked with Telegram's initData signature)
 The calendar data is read from WEBAPP_URL + "data.json", so updating the site updates the bot.
 """
@@ -82,6 +82,7 @@ TX = {
   "oton": "🎂 <b>Otonan</b> untuk yang lahir {0}",
   "bday": "🎂 <b>{0}</b> berulang tahun", "bday_age": "🎂 <b>{0}</b> berulang tahun ke-{1}", "oton_n": "🌺 <b>Otonan {0}</b>",
   "in7": "7 hari lagi", "people": "Ulang tahun tersimpan: {0} ({1} dengan otonan)",
+  "linked": "✅ Aplikasi Safari terhubung. Kembali ke aplikasi Kalender: daftar ulang tahun dan pengingat kini sama di Telegram dan Safari.",
   "lang_q": "🌐 Pilih bahasa:", "lang_ok": "✅ Bahasa: Bahasa Indonesia",
   "cmds": ["Buka Kalender Bali", "Wewaran dan rerainan hari ini", "Wewaran dan rerainan besok", "Atur pengingat hari suci", "Ganti bahasa", "Hentikan pengingat", "Cara memakai"],
   "desc": "Kalender Bali: wuku, wewaran, purnama & tilem, rerainan beserta arti dan latar belakangnya, hari baik upacara, otonan keluarga dan pengingat hari suci. Tekan Start lalu Buka Kalender.",
@@ -111,6 +112,7 @@ TX = {
   "oton": "🎂 <b>Otonan</b> for the person born {0}",
   "bday": "🎂 <b>{0}</b>'s birthday", "bday_age": "🎂 <b>{0}</b>'s birthday, turns {1}", "oton_n": "🌺 <b>Otonan of {0}</b>",
   "in7": "In 7 days", "people": "Birthdays saved: {0} ({1} with otonan)",
+  "linked": "✅ The Safari app is connected. Go back to the Kalender app: your birthday list and reminders are now shared between Telegram and Safari.",
   "lang_q": "🌐 Choose a language:", "lang_ok": "✅ Language: English",
   "cmds": ["Open the Balinese calendar", "Today's wewaran and holy days", "Tomorrow's wewaran and holy days", "Holy day reminders", "Change language", "Stop reminders", "How to use"],
   "desc": "Balinese calendar: wuku, wewaran, full and new moon, Balinese Hindu holy days with their meaning and background, good days for ceremonies, family otonan and reminders. Tap Start, then Open calendar.",
@@ -140,6 +142,7 @@ TX = {
   "oton": "🎂 <b>Отонан</b> для родившегося {0}",
   "bday": "🎂 День рождения: <b>{0}</b>", "bday_age": "🎂 День рождения: <b>{0}</b>, исполняется {1}", "oton_n": "🌺 <b>Отонан: {0}</b>",
   "in7": "Через 7 дней", "people": "Сохранено дней рождения: {0} (с отонаном: {1})",
+  "linked": "✅ Приложение в Safari подключено. Вернитесь в приложение «Календарь»: список дней рождения и напоминания теперь общие для Telegram и Safari.",
   "lang_q": "🌐 Выберите язык:", "lang_ok": "✅ Язык: русский",
   "cmds": ["Открыть балийский календарь", "Вевараны и праздники сегодня", "Вевараны и праздники завтра", "Напоминания о праздниках", "Сменить язык", "Остановить напоминания", "Как пользоваться"],
   "desc": "Балийский календарь: вуку, вевараны, полнолуние и новолуние, праздники балийского индуизма с объяснением и историей, благоприятные дни для церемоний, отонан семьи и напоминания. Нажмите «Старт», затем «Открыть календарь».",
@@ -169,6 +172,7 @@ TX = {
   "oton": "🎂 <b>Otonan</b> für die Person, geboren am {0}",
   "bday": "🎂 Geburtstag: <b>{0}</b>", "bday_age": "🎂 Geburtstag: <b>{0}</b>, wird {1}", "oton_n": "🌺 <b>Otonan: {0}</b>",
   "in7": "In 7 Tagen", "people": "Gespeicherte Geburtstage: {0} ({1} mit Otonan)",
+  "linked": "✅ Die Safari-App ist verbunden. Geh zurück zur Kalender-App: Geburtstagsliste und Erinnerungen sind jetzt in Telegram und Safari gleich.",
   "lang_q": "🌐 Sprache wählen:", "lang_ok": "✅ Sprache: Deutsch",
   "cmds": ["Balinesischen Kalender öffnen", "Wewaran und Feiertage heute", "Wewaran und Feiertage morgen", "Erinnerungen an Feiertage", "Sprache ändern", "Erinnerungen stoppen", "So funktioniert es"],
   "desc": "Balinesischer Kalender: Wuku, Wewaran, Voll- und Neumond, Feiertage des balinesischen Hinduismus mit Bedeutung und Hintergrund, gute Tage für Zeremonien, Otonan der Familie und Erinnerungen. Tippe auf Start, dann auf Kalender öffnen.",
@@ -222,6 +226,7 @@ SUBS = {}   # chat_id (str) -> {"c": "upk", "t": "sp", "o": ["19900101", ...], "
 USERS = {}  # chat_id (str) -> {"l": "en", "x": 1}; x = language chosen by the user (not guessed)
 SENT = {}   # "s"/"p"/"w" -> date string of the last run
 LOCK = threading.RLock()  # the web server and the Telegram loop share SUBS/USERS
+LINKS = {}  # sha256 of a secret code -> chat_id: links the Safari web app to a Telegram user
 DATA = None
 DATA_AT = 0.0
 
@@ -424,6 +429,15 @@ def handle_message(msg):
     code = (msg.get("from") or {}).get("language_code")
     if code:
         set_lang(chat_id, lang_from_code(code), False)
+    m = re.fullmatch(r"l_(id|en|ru|de)_([A-Za-z0-9]{24,40})", arg) if cmd == "/start" else None
+    if m:  # "Connect with Telegram" in the Safari web app
+        set_lang(chat_id, m.group(1), False)
+        LINKS[hashlib.sha256(m.group(2).encode()).hexdigest()] = chat_id
+        save_json("links.json", LINKS)
+        if str(chat_id) not in SUBS:
+            set_sub(chat_id, get_sub(chat_id))
+        send(chat_id, tx(user_lang(chat_id), "linked"))
+        return
     if cmd == "/start" and arg.startswith("r_"):
         res = parse_payload(arg)
         if res is None:
@@ -620,18 +634,49 @@ def clean_people(raw):
     return out
 
 
+def auth(body):
+    """The Telegram Mini App sends Telegram's signed initData; the Safari web app sends its link code."""
+    if body.get("init"):
+        return check_init_data(body["init"])
+    code = str(body.get("link") or "")
+    if re.fullmatch(r"[A-Za-z0-9]{24,40}", code):
+        with LOCK:
+            return LINKS.get(hashlib.sha256(code.encode()).hexdigest())
+    return None
+
+
+def state(sub):
+    return {"people": sub.get("p") or [], "pu": sub.get("pu", 0), "c": sub["c"], "t": sub["t"]}
+
+
+def pull(body):
+    """The app asks for the saved list and settings (the newest copy wins on the phone)."""
+    uid = auth(body)
+    if not uid:
+        return 403, {"ok": False, "error": "auth"}
+    with LOCK:
+        return 200, dict(state(get_sub(uid)), ok=True)
+
+
 def sync(body):
-    """Body from the Mini App: {init, c, t, lang, lx, people}. Saves settings and birthdays of that user."""
-    uid = check_init_data(body.get("init"))
+    """Body from the app: {init or link, people, pu, optional c and t, lang, lx}. Saves the list and settings of that user.
+    pu is the time of the change on the phone; an older change than the saved one is refused and the saved copy returned."""
+    uid = auth(body)
     if not uid:
         return 403, {"ok": False, "error": "auth"}
     people = clean_people(body.get("people"))
-    c = "".join(k for k in CATS if k in str(body.get("c", "")))
-    t = "".join(k for k in TIMES if k in str(body.get("t", "")))
+    try:
+        pu = int(body.get("pu") or 0)
+    except (TypeError, ValueError):
+        pu = 0
     with LOCK:
         known = str(uid) in USERS or str(uid) in SUBS
         old = get_sub(uid)
-        sub = dict(old, c=c, t=t, p=people,
+        if pu and old.get("pu", 0) > pu:
+            return 409, dict(state(old), ok=False, stale=True)
+        c = "".join(k for k in CATS if k in str(body["c"])) if "c" in body else old["c"]
+        t = "".join(k for k in TIMES if k in str(body["t"])) if "t" in body else old["t"]
+        sub = dict(old, c=c, t=t, p=people, pu=pu or int(time.time() * 1000),
                    o=[b.replace("-", "") for _, b, o in people if o and b[:2] != "--"])
         set_sub(uid, sub)
         if body.get("lang") in LANGS:
@@ -642,7 +687,7 @@ def sync(body):
             known = True
         except Exception:
             pass
-    return 200, {"ok": True, "known": known, "people": len(people)}
+    return 200, {"ok": True, "known": known, "people": len(people), "pu": sub["pu"]}
 
 
 ALLOWED_ORIGIN = "/".join(WEBAPP_URL.split("/")[:3])  # https://<user>.github.io
@@ -667,14 +712,15 @@ class SyncHandler(BaseHTTPRequestHandler):
         self._reply(200, {"ok": True, "service": "kalender-bali-bot"})
 
     def do_POST(self):
-        if self.path.split("?")[0] != "/sync":
+        route = {"/sync": sync, "/pull": pull}.get(self.path.split("?")[0])
+        if not route:
             return self._reply(404, {"ok": False})
         n = int(self.headers.get("Content-Length") or 0)
         if not 0 < n <= 64 * 1024:
             return self._reply(413, {"ok": False})
         try:
             body = json.loads(self.rfile.read(n).decode())
-            code, obj = sync(body if isinstance(body, dict) else {})
+            code, obj = route(body if isinstance(body, dict) else {})
         except Exception as e:
             print(f"Sync failed: {e}", flush=True)
             code, obj = 400, {"ok": False}
@@ -709,10 +755,11 @@ def setup():
 
 
 def main():
-    global SUBS, SENT, USERS
+    global SUBS, SENT, USERS, LINKS
     os.makedirs(DATA_DIR, exist_ok=True)
     SUBS = load_json("subs.json", {})
     USERS = load_json("users.json", {})
+    LINKS = load_json("links.json", {})
     SENT = load_json("sent.json", {})
     refresh_data(force=True)
     start_web()

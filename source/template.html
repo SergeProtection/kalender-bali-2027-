@@ -378,6 +378,7 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
       <label class="ck"><input type="checkbox" data-t="s" checked> <span data-i18n="rem_s"></span></label>
       <label class="ck"><input type="checkbox" data-t="p" checked> <span data-i18n="rem_pm"></span></label>
       <label class="ck"><input type="checkbox" data-t="w" checked> <span data-i18n="rem_w"></span></label>
+      <div id="link-box"></div>
       <button class="btn redb" id="rem-go" data-i18n="rem_go"></button>
       <div class="src" data-i18n="rem_note"></div>
     </div>
@@ -423,6 +424,7 @@ const DATA = __DATA__;
 __I18N__
 const BOT = 'AksaraBaliBot';
 const SYNC_URL = 'https://bot-production-114214f1.up.railway.app/sync';  // the bot on Railway
+const PULL_URL = SYNC_URL.replace(/sync$/,'pull');
 const MAX_PEOPLE = 100;
 const LANGS = ['id','en','ru','de'];
 const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
@@ -898,12 +900,13 @@ function unpackFamily(txt){
   return arr.map(x=>Array.isArray(x)?{n:x[0],b:x[1],o:x[2]!==0}:{n:x&&x.n,b:x&&x.b,o:x&&x.o!==false})
     .filter(p=>p.n&&/^(\d{4}|-)-\d\d-\d\d$/.test(p.b)).slice(0,MAX_PEOPLE);
 }
-function saveFamily(){
+let PU=0;  // time of the last change to the list on this device; the newest copy (here or in the bot) wins
+function saveFamily(fromBot){
   const txt=packFamily();
   try{localStorage.setItem('family2',txt);}catch(e){}
   if(cloudOK()){try{const parts=[];for(let i=0;i<txt.length;i+=CHUNK)parts.push(txt.slice(i,i+CHUNK));if(!parts.length)parts.push('[]');
     parts.forEach((x,i)=>tg.CloudStorage.setItem('fam'+i,x));tg.CloudStorage.setItem('famn',String(parts.length));}catch(e){}}
-  if(REMIND_ON) syncBot(false);
+  if(!fromBot){PU=Date.now();store.set('pu',String(PU));syncBot(false);}
 }
 function loadFamily(){
   return new Promise(res=>{
@@ -925,19 +928,77 @@ function remPayload(){
   const births=c.includes('o')?FAMILY.filter(showOton).slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
   return ['r',c||'-',s||'-',LANG,...births].join('_');
 }
-// ---- send settings and the birthday list to the bot (signed by Telegram, so only you can change yours) ----
+// ---- the bot keeps the shared copy of the list and settings ----
+// Telegram app: signed by Telegram (initData). Safari web app: a secret link code, set up once with "Connect with Telegram".
 let REMIND_ON=false;
+const inTG=()=>!!(tg&&tg.initData);
+let LINK=localStorage.getItem('link')||'', LINK_OK=localStorage.getItem('link_ok')==='1';
+const authBody=()=>inTG()?{init:tg.initData}:(LINK&&LINK_OK?{link:LINK}:null);
 function openBotLink(){const url=`https://t.me/${BOT}?start=${remPayload()}`;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
-async function syncBot(interactive){
-  if(!tg||!tg.initData){if(interactive)openBotLink();return;}
-  const body={init:tg.initData,c:remCats(),t:remTimes(),lang:LANG,lx:localStorage.getItem('lang')?1:0,people:JSON.parse(packFamily())};
-  try{
-    const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
-    const j=await r.json(); if(!j.ok) throw new Error('sync');
-    try{localStorage.setItem('sync3','1');}catch(e){}
-    if(interactive){ if(j.known) toast(t('sync_ok')); else openBotLink(); }  // the bot can write only after Start
-  }catch(e){ if(interactive){toast(t('sync_fail'));setTimeout(openBotLink,900);} }
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});return [r.status,await r.json()];}
+function applySettings(c,s){
+  document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));
+  document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t));
+  REMIND_ON=true; store.set('remind',remPayload());
 }
+function adopt(j,keepSettings){
+  FAMILY=unpackFamily(JSON.stringify(j.people||[])); PU=j.pu||0; store.set('pu',String(PU)); saveFamily(true);
+  if(!keepSettings&&j.c&&j.t) applySettings(j.c,j.t);
+  renderFamily();renderHome();renderMonth();
+}
+async function syncBot(interactive){
+  const a=authBody();
+  if(!a){if(interactive){if(inTG())openBotLink();else{toast(t('rem_link_btn'));document.getElementById('link-box').scrollIntoView({block:'center'});}}return;}
+  const body=Object.assign({},a,{people:JSON.parse(packFamily()),pu:PU,lang:LANG,lx:localStorage.getItem('lang')?1:0});
+  if(REMIND_ON||interactive){body.c=remCats();body.t=remTimes();}
+  try{
+    const [st,j]=await post(SYNC_URL,body);
+    if(st===409&&j.stale){adopt(j,interactive);toast(t('list_updated'));if(interactive)return syncBot(true);return;}
+    if(!j.ok) throw new Error('sync');
+    if(j.pu&&!PU){PU=j.pu;store.set('pu',String(PU));}
+    if(interactive){ if(j.known) toast(t('sync_ok')); else openBotLink(); }  // the bot can write only after Start
+  }catch(e){ if(interactive){toast(t('sync_fail'));if(inTG())setTimeout(openBotLink,900);} }
+}
+async function pullBot(merge){
+  const a=authBody(); if(!a) return false;
+  try{
+    const [st,j]=await post(PULL_URL,a); if(st!==200||!j.ok) return false;
+    if(merge&&FAMILY.length&&j.people.length){  // first connection of a browser that already had a list: keep both
+      const mine=FAMILY, seen=new Set();
+      adopt(j,false);
+      FAMILY=FAMILY.concat(mine).filter(p=>{const k=p.n.toLowerCase()+'|'+p.b;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,MAX_PEOPLE);
+      saveFamily(); renderFamily();renderHome();renderMonth();
+    }
+    else if(j.people.length&&(j.pu>PU||!FAMILY.length)){adopt(j,false);}
+    else{ if(!REMIND_ON&&j.c&&j.t) applySettings(j.c,j.t);
+      if(FAMILY.length&&(PU>j.pu||!j.people.length)) syncBot(false); }  // this device has the newer list
+    return true;
+  }catch(e){return false;}
+}
+// ---- Safari: connect with the bot once ----
+let linkTimer=null;
+function renderLinkBox(){
+  const el=document.getElementById('link-box'), go=document.getElementById('rem-go');
+  if(inTG()){el.innerHTML='';go.style.display='';return;}
+  if(LINK_OK){el.innerHTML=`<div style="font-size:12.5px;margin:8px 0 2px">${t('linked_ok')} · <a href="#" data-unlink style="color:var(--red)">${t('unlink')}</a></div>`;go.style.display='';return;}
+  go.style.display='none';
+  el.innerHTML=`<div style="font-size:12.5px;margin:8px 0 4px">${linkTimer?t('link_wait'):t('rem_link_text',BOT)}</div><button class="btn redb" data-link>${linkTimer?t('link_again'):t('rem_link_btn')}</button>`;
+}
+function newLinkCode(){const ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',a=new Uint8Array(32);crypto.getRandomValues(a);return Array.from(a,x=>ch[x%62]).join('');}
+function startLink(){
+  if(!LINK) {LINK=newLinkCode();localStorage.setItem('link',LINK);}
+  window.open(`https://t.me/${BOT}?start=l_${LANG}_${LINK}`,'_blank');
+  clearInterval(linkTimer); let n=0;
+  linkTimer=setInterval(checkLink,3000); renderLinkBox();
+  async function checkLink(){ if(++n>60){clearInterval(linkTimer);linkTimer=null;renderLinkBox();return;} await tryLink(); }
+}
+async function tryLink(){
+  if(!LINK||LINK_OK) return;
+  LINK_OK=true; const ok=await pullBot(true);
+  if(ok){localStorage.setItem('link_ok','1');clearInterval(linkTimer);linkTimer=null;toast(t('linked_ok'));renderLinkBox();}
+  else LINK_OK=false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return; if(linkTimer)tryLink(); else if(authBody()) pullBot();});
 function renderLangs(){
   document.getElementById('langs').innerHTML=LANGS.map((l,i)=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${I18N.lang_name[i]}</button>`).join('');
   document.getElementById('langsel').value=LANG;
@@ -956,10 +1017,12 @@ function hsCard(full){
   if(HS==='browser') return `<div class="card"><b>${t('hs_title')}</b><div style="font-size:12.5px;margin-top:3px">${t('hs_browser',BOT)}</div></div>`;
   return '';
 }
+const SITE_URL=location.origin+location.pathname;
+function safariTip(){return inTG()?`<div class="card" style="font-size:12.5px;line-height:1.45">${t('hs_safari_text',`<span style="word-break:break-all">${esc(SITE_URL)}</span>`)}<button class="btn ghost" data-safari>${t('hs_safari_btn')}</button></div>`:'';}
 function renderHS(){
   const hidden=localStorage.getItem('hs-hide')==='1';
   document.getElementById('hs').innerHTML=hidden?'':hsCard(false);
-  document.getElementById('hs2').innerHTML=hsCard(true)||`<div class="card" style="font-size:12.5px">${t('hs_open_tg')}</div>`;
+  document.getElementById('hs2').innerHTML=(hsCard(true)||`<div class="card" style="font-size:12.5px">${t('hs_open_tg')}</div>`)+safariTip();
 }
 function initHomeScreen(){
   if(tg){
@@ -985,7 +1048,7 @@ function applyStatic(){
   fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();fillBirthSelects();
 }
 function renderAll(){
-  applyStatic(); renderLangs(); renderHS();
+  applyStatic(); renderLangs(); renderHS(); renderLinkBox();
   renderMonth(); renderYear(); renderCer(); renderDewasa(); renderQuery(); renderFamily(); previewBirth(); renderHome();
 }
 function setLang(l){
@@ -1007,6 +1070,9 @@ document.addEventListener('click',e=>{
   const ext=e.target.closest('a[data-ext]');
   if(ext){ if(tg&&tg.openLink){e.preventDefault();tg.openLink(new URL(ext.getAttribute('href'),location.href).href);} return; }
   if(e.target.closest('[data-hs]')){try{tg.addToHomeScreen();}catch(err){toast(t('hs_unsupported'));}return;}
+  if(e.target.closest('[data-safari]')){try{tg.openLink(SITE_URL,{try_instant_view:false});}catch(err){window.open(SITE_URL,'_blank');}return;}
+  if(e.target.closest('[data-link]')){startLink();return;}
+  if(e.target.closest('[data-unlink]')){e.preventDefault();if(confirm(t('unlink_q'))){LINK='';LINK_OK=false;localStorage.removeItem('link');localStorage.removeItem('link_ok');renderLinkBox();}return;}
   if(e.target.closest('[data-hs-hide]')){localStorage.setItem('hs-hide','1');renderHS();return;}
   const lb=e.target.closest('[data-lang]'); if(lb){setLang(lb.dataset.lang);return;}
   const go=e.target.closest('[data-go]'); if(go){showView(go.dataset.go);return;}
@@ -1065,7 +1131,8 @@ document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addD
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
 initHomeScreen();
 renderAll();
-Promise.all([loadFamily(),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
+Promise.all([loadFamily(),store.get('remind'),store.get('lang'),store.get('pu')]).then(([f,r,l,pu])=>{
+  PU=+pu||0;
   const early=FAMILY; FAMILY=f.concat(early).slice(0,MAX_PEOPLE);  // keep anyone added while the list was still loading
   if(early.length) saveFamily();
   if(r){REMIND_ON=true;const [_,c,s]=r.split('_');
@@ -1075,7 +1142,7 @@ Promise.all([loadFamily(),store.get('remind'),store.get('lang')]).then(([f,r,l])
     document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t)||(old&&e.dataset.t==='w'));}
   if(l&&LANGS.includes(l)&&l!==LANG&&!localStorage.getItem('lang')){LANG=l;renderAll();}
   else {renderFamily();renderHome();renderMonth();}
-  if(REMIND_ON&&FAMILY.length&&!localStorage.getItem('sync3')) syncBot(false);  // once after this update: the bot gets names and birthdays
+  if(LINK&&!LINK_OK) tryLink(); else pullBot();  // get the newest list from the bot (or send ours if it is newer)
 });
 // deep link: ?tab=... or Telegram start_param
 (()=>{const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tab');
