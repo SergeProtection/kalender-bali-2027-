@@ -86,6 +86,10 @@ body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
 .day .ev{display:flex;flex-direction:column;gap:2px;padding-top:2px}
 .day .ev i{display:block;width:5px;height:5px;border-radius:50%;background:var(--red)}
 .day .ev i.k{background:#111}
+.day .ev i.bd{background:#c58b00}
+.person .ln{grid-column:1/-1;font-size:13px;margin-top:2px}
+.person .ln small{color:var(--soft)}
+.form .ck{margin-top:18px}
 .day.today{box-shadow:inset 0 0 0 2px var(--red)}
 .day.sel{box-shadow:inset 0 0 0 2px #111}
 .ingk{padding:5px 2px;text-align:center;font:700 11px/1 var(--head);color:var(--red);letter-spacing:.4px;background:var(--paper)}
@@ -276,6 +280,7 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
     <div class="sec"><div class="legend">
       <span><i style="background:var(--red)"></i><span data-i18n="lg_pur"></span></span><span><i style="background:#111"></i><span data-i18n="lg_til"></span></span>
       <span><i style="background:var(--red);width:6px;height:6px"></i><span data-i18n="lg_rr"></span></span><span><i style="background:#111;width:6px;height:6px"></i>Kajeng Kliwon</span>
+      <span><i style="background:#c58b00;width:6px;height:6px"></i><span data-i18n="lg_bd"></span></span>
       <span style="color:var(--red);font-weight:700">7</span><span data-i18n="lg_num"></span>
     </div></div>
     <div class="sec"><h3 data-i18n="l_rr"></h3><ol id="lrr"></ol></div>
@@ -332,10 +337,14 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
   <section class="view" id="v-me"><div class="pad" id="me">
     <div class="h2" data-i18n="fam_h"></div>
     <div class="muted" style="font-size:12.5px;margin-bottom:4px" data-i18n="fam_explain"></div>
+    <div class="hscroll" id="famf"></div>
     <div id="fam"></div>
     <div class="form" style="margin-top:8px">
-      <div><label for="p-n" data-i18n="p_name"></label><input id="p-n" data-i18n-ph="p_name_ph" maxlength="24"></div>
-      <div><label for="p-d" data-i18n="p_birth"></label><input type="date" id="p-d" min="1900-01-01" max="2027-12-31"></div>
+      <div class="full"><label for="p-n" data-i18n="p_name"></label><input id="p-n" data-i18n-ph="p_name_ph" maxlength="24"></div>
+      <div><label for="p-dd" data-i18n="p_day"></label><select id="p-dd"></select></div>
+      <div><label for="p-mm" data-i18n="p_month"></label><select id="p-mm"></select></div>
+      <div><label for="p-yy" data-i18n="p_year"></label><select id="p-yy"></select></div>
+      <div><label class="ck"><input type="checkbox" id="p-o" checked> <span data-i18n="p_oton"></span></label></div>
     </div>
     <button class="btn" id="p-add" data-i18n="p_add"></button>
     <div id="p-prev"></div>
@@ -348,10 +357,12 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
       <label class="ck"><input type="checkbox" data-c="k" checked> <span data-i18n="rem_k"></span></label>
       <label class="ck"><input type="checkbox" data-c="t"> <span data-i18n="rem_t"></span></label>
       <label class="ck"><input type="checkbox" data-c="b"> <span data-i18n="rem_b"></span></label>
+      <label class="ck"><input type="checkbox" data-c="g" checked> <span data-i18n="rem_g"></span></label>
       <label class="ck"><input type="checkbox" data-c="o" checked> <span data-i18n="rem_o"></span></label>
       <div style="font-size:12.5px;margin:8px 0 2px" data-i18n="rem_when"></div>
       <label class="ck"><input type="checkbox" data-t="s" checked> <span data-i18n="rem_s"></span></label>
       <label class="ck"><input type="checkbox" data-t="p" checked> <span data-i18n="rem_pm"></span></label>
+      <label class="ck"><input type="checkbox" data-t="w" checked> <span data-i18n="rem_w"></span></label>
       <button class="btn redb" id="rem-go" data-i18n="rem_go"></button>
       <div class="src" data-i18n="rem_note"></div>
     </div>
@@ -396,6 +407,8 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
 const DATA = __DATA__;
 __I18N__
 const BOT = 'AksaraBaliBot';
+const SYNC_URL = 'https://bot-production-114214f1.up.railway.app/sync';  // the bot on Railway
+const MAX_PEOPLE = 100;
 const LANGS = ['id','en','ru','de'];
 const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
 function detectLang(){
@@ -458,6 +471,22 @@ const G=(g,f)=>(g[LANG]&&g[LANG][f])||g.id[f]||'';
 const MAJOR=/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak)/;
 function pawOf(k){const n=Math.round((Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-Date.UTC(2026,11,6))/864e5);return(((n+35)%210)+210)%210;}
 function nextOton(birth,from){const n=diffDays(birth,from);if(n<=0)return birth;const r=n%210;return r===0?from:addDays(from,210-r);}
+// ---- birthdays: b is 'YYYY-MM-DD', or '--MM-DD' when the year is not known ----
+const hasYear=p=>p.b[0]!=='-';
+const showOton=p=>hasYear(p)&&p.o!==false;
+const isLeap=y=>y%4===0&&(y%100!==0||y%400===0);
+function bdayIn(p,y){let m=+p.b.slice(-5,-3),d=+p.b.slice(-2);if(m===2&&d===29&&!isLeap(y))d=28;return iso(y,m,d);}
+function nextBday(p,from){const y=+from.slice(0,4);let k=bdayIn(p,y);if(k<from)k=bdayIn(p,y+1);return k;}
+const ageOn=(p,k)=>hasYear(p)?(+k.slice(0,4))-(+p.b.slice(0,4)):0;
+function peopleOn(k){const out=[];const pk=pawOf(k);
+  FAMILY.forEach(p=>{
+    if(bdayIn(p,+k.slice(0,4))===k&&(!hasYear(p)||k>=p.b)) out.push({p,k:'g',age:ageOn(p,k)});
+    if(showOton(p)&&k>=p.b&&pawOf(p.b)===pk) out.push({p,k:'o'});});
+  return out;}
+const peopleLabel=e=>e.k==='g'?`🎂 ${t('bd_of',e.p.n)}${e.age>0?' ('+t('turns',e.age)+')':''}`:`🌺 ${t('oton_of',e.p.n)}`;
+function nextEvents(from,n){
+  const ev=[];FAMILY.forEach(p=>{const nb=nextBday(p,from);ev.push({p,k:'g',d:nb,age:ageOn(p,nb)});if(showOton(p))ev.push({p,k:'o',d:nextOton(p.b,from)});});
+  return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(0,n);}
 
 // ---- storage (Telegram CloudStorage syncs across devices; localStorage as fallback) ----
 const cloudOK=()=>tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9');
@@ -505,7 +534,6 @@ function upcoming(){
   find(d=>'Tilem Sasih '+d.sas,d=>d.til);
   find(d=>d.rr.find(x=>/^Kajeng Kliwon/.test(x)),isKK);
   find(d=>d.rr.find(x=>/^Tumpek|Kuningan/.test(x))||'Tumpek',d=>d.s===6&&d.p===4);
-  FAMILY.forEach(p=>{const k=nextOton(p.b,BASE);out.push({label:t('oton_of',p.n),d:k,oton:1});});
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 function renderHome(){
@@ -527,11 +555,14 @@ function renderHome(){
   h+=`<div class="h3">${t('next_holy')}</div><div class="card">`;
   upcoming().forEach(u=>{const n=diffDays(BASE,u.d);
     h+=`<div class="cd" data-open="${u.d}"><div class="n">${u.oton?'🎂 ':''}${esc(u.label)}</div><div class="c${n===0?' now':''}">${n===0?t('today_caps'):n}${n?`<small>${t('days_left')}</small>`:''}</div><div class="dd">${fmt(u.d,{long:1})}</div></div>`;});
+  h+=`</div><div class="h3">${t('next_bd')}</div><div class="card">`;
+  nextEvents(TODAY,5).forEach(e=>{const n=diffDays(TODAY,e.d);
+    h+=`<div class="cd"${byDate[e.d]?` data-open="${e.d}"`:''}><div class="n">${esc(peopleLabel(e))}</div><div class="c${n===0?' now':''}">${n===0?t('today_caps'):n}${n?`<small>${t('days_left')}</small>`:''}</div><div class="dd">${fmt(e.d,{long:1})}</div></div>`;});
   if(!FAMILY.length) h+=`<div class="empty-note">${t('add_family_hint')}</div>`;
   h+=`</div><div class="h3">${t('next14')}</div><div class="card">`;
   let any=0;
   for(let i=1;i<=14;i++){const k=addDays(BASE,i), x=byDate[k]; if(!x) break;
-    const items=[...x.rr, x.hol, x.cuti].filter(Boolean); if(!items.length) continue; any=1;
+    const items=[...x.rr, x.hol, x.cuti, ...peopleOn(k).map(peopleLabel)].filter(Boolean); if(!items.length) continue; any=1;
     h+=`<div class="ag${isRed(x)||x.rr.some(r=>MAJOR.test(r))?' red':''}" data-open="${k}"><span class="d">${fmt(k,{short:1,noy:1,mshort:1})}</span><span>${esc(items.join(' · '))}</span></div>`;}
   if(!any) h+=`<div class="empty-note">${t('none14')}</div>`;
   h+=`</div><div class="card"><b>${t('remind_q')}</b><div style="font-size:12.5px;margin:3px 0">${t('remind_q2')}</div><button class="btn redb" data-go="v-me">${t('remind_set')}</button></div>`;
@@ -582,7 +613,7 @@ function renderMonth(){
       h+=`<div class="c day${isRed(d)?' red':''}${k===TODAY?' today':''}" data-d="${k}">
         <div class="t1"><span>${TRI_SHORT[d.t]}</span><span class="full">${N.jejepan[d.j]}</span></div>
         <div class="t2"><span class="full">${N.sad[d.sd]}</span><span>${N.panca[d.p]}</span></div>
-        <div class="mid"><div class="ev">${hasRR?'<i></i>':''}${kk?'<i class="k"></i>':''}</div>
+        <div class="mid"><div class="ev">${hasRR?'<i></i>':''}${kk?'<i class="k"></i>':''}${peopleOn(k).length?'<i class="bd"></i>':''}</div>
         <div class="num">${dn}</div>
         <div class="pp">${d.pur?'<span class="moon pur"></span>':d.til?'<span class="moon til"></span>':''}<span>${d.tt}</span></div></div>
         <div class="b1 full"><span>${N.dasa[d.ds]}</span><span>${d.dw}</span></div>
@@ -610,7 +641,7 @@ function openDay(k){
   document.querySelectorAll('.day.sel').forEach(e=>e.classList.remove('sel'));
   const el=document.querySelector(`.day[data-d="${k}"]`); if(el) el.classList.add('sel');
   const tithiTxt=d.ng?`${d.pg} ${d.tt} (${t('ngunaratri')})`:`${d.pg} ${d.tt}`;
-  const famOton=FAMILY.filter(p=>pawOf(p.b)===d.pw);
+  const famEv=peopleOn(k);
   const extra=[];
   if(d.fak) extra.push(`${t('fakultatif')}: ${d.fak.join(', ')}`);
   if(d.per) extra.push(d.per);
@@ -620,7 +651,7 @@ function openDay(k){
      <div class="b">${N.sapta[s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}${d.pur?` · <b style="color:var(--red)">${t('lg_pur')}</b>`:''}${d.til?` · <b>${t('lg_til')}</b>`:''}</div></div>
      <button class="sh-x" id="shx" aria-label="${t('close')}">✕</button></div>
    <div class="evs" style="padding-bottom:4px">${guideHTML(d,true)}${extra.map(e=>`<div class="gd nat">${esc(e)}</div>`).join('')}
-     ${famOton.map(p=>`<div class="gd"><b>🎂 ${esc(t('oton_of',p.n))}</b>${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}</div>`).join('')}
+     ${famEv.map(e=>`<div class="gd" style="border-left-color:#c58b00"><b>${esc(peopleLabel(e))}</b>${e.k==='o'?`${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}`:''}</div>`).join('')}
      ${flagsHTML(d)}</div>
    <div class="sh-actions"><button class="btn ghost" id="sh-share">${t('share')}</button><button class="btn ghost" id="sh-find">${t('good_around')}</button></div>
    <div class="kvh">${t('kv_sasih')}</div>
@@ -797,26 +828,100 @@ function birthInfo(b){
   const lint=((Math.round((dOf(b)-dOf('2026-12-06'))/864e5))%35+35)%35;
   return {p,s,pc,urip,wk,lint,txt:`${N.sapta[s]} ${N.panca[pc]}, wuku ${N.wuku[wk]}`};
 }
+let famFilter='all';
 function renderFamily(){
+  document.getElementById('famf').innerHTML=FAMILY.length?['all','g','o'].map(f=>`<button class="${f===famFilter?'on':''}" data-ff="${f}">${t('ff_'+f)}</button>`).join(''):'';
   const el=document.getElementById('fam');
   if(!FAMILY.length){el.innerHTML=`<div class="empty-note">${t('fam_empty')}</div>`;return;}
-  el.innerHTML=FAMILY.map((p,i)=>{const bi=birthInfo(p.b), nx=nextOton(p.b,BASE), n=diffDays(BASE,nx);
-    const ups=[nx,addDays(nx,210)].filter(k=>k<=DATA.last);
+  const inDays=k=>{const n=diffDays(TODAY,k);return n===0?`<b>${t('p_today')}</b>`:t('p_in',n);};
+  const link=k=>byDate[k]?`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`:`<b>${fmt(k,{long:1})}</b>`;
+  const rows=FAMILY.map((p,i)=>{const nb=nextBday(p,TODAY), no=showOton(p)?nextOton(p.b,TODAY):null;
+      return {p,i,nb,no,key:famFilter==='g'?nb:famFilter==='o'?no:(no&&no<nb?no:nb)};})
+    .filter(r=>famFilter!=='o'||r.no).sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+  el.innerHTML=rows.map(({p,i,nb,no})=>{
+    const born=hasYear(p)?fmt(p.b):fmt('2000'+p.b.slice(1),{noy:1});
+    let info='';
+    if(showOton(p)){const bi=birthInfo(p.b);info=`<br><b>${bi.txt}</b> · Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}`;}
+    else info=`<br><small class="muted">${hasYear(p)?t('no_oton_note'):t('no_year_note')}</small>`;
+    const age=ageOn(p,nb);
     return `<div class="person"><div class="nm">${esc(p.n)}</div><button class="x" data-del="${i}" aria-label="✕">✕</button>
-    <div class="nx">${t('p_born',fmt(p.b))} · <b>${bi.txt}</b><br>Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}<br>
-    ${t('p_next')}: ${ups.length?ups.map(k=>`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`).join(' · '):fmt(nx,{long:1})} ${n===0?`<b>${t('p_today')}</b>`:t('p_in',n)}</div></div>`;}).join('');
+    <div class="nx">${t('p_born',born)}${info}</div>
+    ${famFilter!=='o'?`<div class="ln">🎂 ${t('l_bday')}: ${link(nb)}${age>0?' · '+t('turns',age):''} <small>${inDays(nb)}</small></div>`:''}
+    ${no&&famFilter!=='g'?`<div class="ln">🌺 ${t('l_oton')}: ${link(no)} <small>${inDays(no)}</small></div>`:''}</div>`;}).join('');
+}
+function formBirth(){
+  const d=document.getElementById('p-dd').value, m=document.getElementById('p-mm').value, y=document.getElementById('p-yy').value;
+  if(!d||!m) return null;
+  const b=(y||'-')+'-'+pad(m)+'-'+pad(d), yy=y?+y:2000;
+  const x=new Date(yy,+m-1,+d); if(x.getMonth()!==+m-1) return {bad:1};
+  if(y&&b>TODAY) return {bad:1};
+  return {b};
 }
 function previewBirth(){
-  const b=document.getElementById('p-d').value, el=document.getElementById('p-prev');
-  if(!b){el.innerHTML='';return;}
-  const bi=birthInfo(b);el.innerHTML=`<div class="muted" style="font-size:12.5px">${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · ${t('p_next')} ${fmt(nextOton(b,BASE))}</div>`;
+  const el=document.getElementById('p-prev'), f=formBirth(), y=document.getElementById('p-yy').value, o=document.getElementById('p-o');
+  o.disabled=!y; o.parentElement.style.opacity=y?1:.45;
+  if(!f){el.innerHTML='';return;}
+  if(f.bad){el.innerHTML=`<div class="muted" style="font-size:12.5px;color:var(--red)">${t('p_bad_date')}</div>`;return;}
+  const p={n:'',b:f.b,o:o.checked}, nb=nextBday(p,TODAY);
+  let h=`🎂 ${t('l_bday')}: ${fmt(nb,{long:1})}${ageOn(p,nb)>0?' · '+t('turns',ageOn(p,nb)):''}`;
+  if(showOton(p)){const bi=birthInfo(f.b);h+=`<br>🌺 ${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · ${t('l_oton')}: ${fmt(nextOton(f.b,TODAY),{long:1})}`;}
+  el.innerHTML=`<div class="muted" style="font-size:12.5px">${h}</div>`;
 }
-function saveFamily(){store.set('family',JSON.stringify(FAMILY));}
+function fillBirthSelects(){
+  const dd=document.getElementById('p-dd'), mm=document.getElementById('p-mm'), yy=document.getElementById('p-yy');
+  const keep=[dd.value,mm.value,yy.value];
+  dd.innerHTML='<option value="">—</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  mm.innerHTML='<option value="">—</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${monthName(i)}</option>`).join('');
+  const cy=+TODAY.slice(0,4); let yo='<option value="">—</option>'; for(let y=cy;y>=1900;y--) yo+=`<option value="${y}">${y}</option>`; yy.innerHTML=yo;
+  [dd.value,mm.value,yy.value]=keep;
+}
+// ---- storage of the list: Telegram CloudStorage keeps max 4096 characters per key, so it is split ----
+const CHUNK=3500;
+function packFamily(){return JSON.stringify(FAMILY.map(p=>[p.n,p.b,p.o===false?0:1]));}
+function unpackFamily(txt){
+  let arr=[];try{arr=JSON.parse(txt||'[]')||[];}catch(e){arr=[];}
+  return arr.map(x=>Array.isArray(x)?{n:x[0],b:x[1],o:x[2]!==0}:{n:x&&x.n,b:x&&x.b,o:x&&x.o!==false})
+    .filter(p=>p.n&&/^(\d{4}|-)-\d\d-\d\d$/.test(p.b)).slice(0,MAX_PEOPLE);
+}
+function saveFamily(){
+  const txt=packFamily();
+  try{localStorage.setItem('family2',txt);}catch(e){}
+  if(cloudOK()){try{const parts=[];for(let i=0;i<txt.length;i+=CHUNK)parts.push(txt.slice(i,i+CHUNK));if(!parts.length)parts.push('[]');
+    parts.forEach((x,i)=>tg.CloudStorage.setItem('fam'+i,x));tg.CloudStorage.setItem('famn',String(parts.length));}catch(e){}}
+  if(REMIND_ON) syncBot(false);
+}
+function loadFamily(){
+  return new Promise(res=>{
+    const local=localStorage.getItem('family2')||localStorage.getItem('family');
+    if(!cloudOK()) return res(unpackFamily(local));
+    try{tg.CloudStorage.getItem('famn',(e,n)=>{
+      n=+n||0;
+      if(!n){tg.CloudStorage.getItem('family',(e2,v)=>res(unpackFamily(v||local)));return;}  // list saved by the older app version
+      tg.CloudStorage.getItems(Array.from({length:n},(_,i)=>'fam'+i),(e3,vals)=>{
+        if(e3||!vals) return res(unpackFamily(local));
+        res(unpackFamily(Array.from({length:n},(_,i)=>vals['fam'+i]||'').join('')));});
+    });}catch(e){res(unpackFamily(local));}
+  });
+}
+function remCats(){return [...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');}
+function remTimes(){return [...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');}
 function remPayload(){
-  const c=[...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');
-  const s=[...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');
-  const births=c.includes('o')?FAMILY.slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
+  const c=remCats(), s=remTimes();
+  const births=c.includes('o')?FAMILY.filter(showOton).slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
   return ['r',c||'-',s||'-',LANG,...births].join('_');
+}
+// ---- send settings and the birthday list to the bot (signed by Telegram, so only you can change yours) ----
+let REMIND_ON=false;
+function openBotLink(){const url=`https://t.me/${BOT}?start=${remPayload()}`;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
+async function syncBot(interactive){
+  if(!tg||!tg.initData){if(interactive)openBotLink();return;}
+  const body={init:tg.initData,c:remCats(),t:remTimes(),lang:LANG,lx:localStorage.getItem('lang')?1:0,people:JSON.parse(packFamily())};
+  try{
+    const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!j.ok) throw new Error('sync');
+    try{localStorage.setItem('sync3','1');}catch(e){}
+    if(interactive){ if(j.known) toast(t('sync_ok')); else openBotLink(); }  // the bot can write only after Start
+  }catch(e){ if(interactive){toast(t('sync_fail'));setTimeout(openBotLink,900);} }
 }
 function renderLangs(){
   document.getElementById('langs').innerHTML=LANGS.map((l,i)=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${I18N.lang_name[i]}</button>`).join('');
@@ -862,7 +967,7 @@ function applyStatic(){
   document.getElementById('ingkel-info').innerHTML=t('ingkel_intro')+
     N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${t('ing_'+k)}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
   fillSel('q-s',N.sapta,t('all'));fillSel('q-p',N.panca,t('all'));fillSel('q-w',N.wuku.map((w,i)=>`${i+1}. ${w}`),t('all'));
-  fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();
+  fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();fillBirthSelects();
 }
 function renderAll(){
   applyStatic(); renderLangs(); renderHS();
@@ -891,7 +996,8 @@ document.addEventListener('click',e=>{
   const lb=e.target.closest('[data-lang]'); if(lb){setLang(lb.dataset.lang);return;}
   const go=e.target.closest('[data-go]'); if(go){showView(go.dataset.go);return;}
   const del=e.target.closest('[data-del]');
-  if(del){const p=FAMILY[+del.dataset.del];if(confirm(t('p_del',p.n))){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();}return;}
+  if(del){const p=FAMILY[+del.dataset.del];if(confirm(t('p_del',p.n))){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();renderMonth();}return;}
+  const ff=e.target.closest('[data-ff]'); if(ff){famFilter=ff.dataset.ff;renderFamily();haptic();return;}
   const cer=e.target.closest('[data-cer]'); if(cer){cerSel=cer.dataset.cer;renderCer();renderDewasa();haptic();return;}
   const fb=e.target.closest('#filters button'); if(fb){fsel=+fb.dataset.f;renderYear();haptic();return;}
   const op=e.target.closest('[data-open]');
@@ -914,18 +1020,18 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setFindMode(b
 ['f-from','f-to','f-wk','f-star'].forEach(id=>document.getElementById(id).addEventListener('change',renderDewasa));
 document.getElementById('q-t').addEventListener('input',renderQuery);
 ['q-s','q-p','q-w','q-ss','q-tr','q-x'].forEach(id=>document.getElementById(id).addEventListener('change',renderQuery));
-document.getElementById('p-d').addEventListener('change',previewBirth);
+['p-dd','p-mm','p-yy','p-o'].forEach(id=>document.getElementById(id).addEventListener('change',previewBirth));
 document.getElementById('p-add').onclick=()=>{
-  const n=document.getElementById('p-n').value.trim(), b=document.getElementById('p-d').value;
-  if(!n||!b){toast(t('p_fill'));return;}
-  if(FAMILY.length>=12){toast(t('p_max'));return;}
-  FAMILY.push({n,b});saveFamily();document.getElementById('p-n').value='';document.getElementById('p-d').value='';previewBirth();
-  renderFamily();renderHome();toast(t('saved'));haptic();
+  const n=document.getElementById('p-n').value.trim(), f=formBirth();
+  if(!n||!f){toast(t('p_fill'));return;}
+  if(f.bad){toast(t('p_bad_date'));return;}
+  if(FAMILY.length>=MAX_PEOPLE){toast(t('p_max'));return;}
+  FAMILY.push({n,b:f.b,o:document.getElementById('p-o').checked});
+  ['p-n','p-dd','p-mm','p-yy'].forEach(id=>document.getElementById(id).value='');document.getElementById('p-o').checked=true;
+  saveFamily();previewBirth();renderFamily();renderHome();renderMonth();toast(t('saved'));haptic();
 };
 document.getElementById('rem-go').onclick=()=>{
-  const pl=remPayload(); store.set('remind',pl);
-  const url=`https://t.me/${BOT}?start=${pl}`;
-  if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);} else window.open(url,'_blank');
+  store.set('remind',remPayload()); REMIND_ON=true; syncBot(true);
 };
 
 // telegram
@@ -944,11 +1050,17 @@ document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addD
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
 initHomeScreen();
 renderAll();
-Promise.all([store.get('family'),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
-  try{FAMILY=(JSON.parse(f||'[]')||[]).filter(p=>p&&p.n&&/^\d{4}-\d\d-\d\d$/.test(p.b));}catch(e){FAMILY=[];}
-  if(r){const [_,c,s]=r.split('_');document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t));}
+Promise.all([loadFamily(),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
+  const early=FAMILY; FAMILY=f.concat(early).slice(0,MAX_PEOPLE);  // keep anyone added while the list was still loading
+  if(early.length) saveFamily();
+  if(r){REMIND_ON=true;const [_,c,s]=r.split('_');
+    // settings saved before birthdays existed: switch the new options on once
+    const old=!/^r_[^_]*g/.test(r)&&!/^r_[^_]*_[^_]*w/.test(r);
+    document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c)||(old&&e.dataset.c==='g'));
+    document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t)||(old&&e.dataset.t==='w'));}
   if(l&&LANGS.includes(l)&&l!==LANG&&!localStorage.getItem('lang')){LANG=l;renderAll();}
-  else {renderFamily();renderHome();}
+  else {renderFamily();renderHome();renderMonth();}
+  if(REMIND_ON&&FAMILY.length&&!localStorage.getItem('sync3')) syncBot(false);  // once after this update: the bot gets names and birthdays
 });
 // deep link: ?tab=... or Telegram start_param
 (()=>{const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tab');

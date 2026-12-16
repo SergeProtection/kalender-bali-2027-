@@ -11,20 +11,29 @@ Only Python's standard library. Environment variables (Railway -> Variables):
   BOT_TOKEN   - the token from @BotFather
   WEBAPP_URL  - the GitHub Pages link of the calendar, ending in /
   DATA_DIR    - optional, where subscriptions are saved (a Railway volume, e.g. /data)
+  PORT        - optional; if set, a small web server takes POST /sync from the Mini App
+                (birthdays and reminder settings, checked with Telegram's initData signature)
 The calendar data is read from WEBAPP_URL + "data.json", so updating the site updates the bot.
 """
 import datetime as dt
+import hashlib
+import hmac
 import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "").strip()
 DATA_DIR = os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") else ".")
+PORT = int(os.environ.get("PORT", "0") or 0)  # web address for the Mini App's sync (Railway sets it)
+MAX_PEOPLE = 100
 WITA = dt.timezone(dt.timedelta(hours=8))
 EVENING = (18, 0)   # reminder for tomorrow
 MORNING = (5, 30)   # reminder for today
@@ -38,11 +47,12 @@ CAT_RE = {
     "k": r"^Kajeng Kliwon",
     "t": r"^Tumpek",
     "b": r"^(Buda |Anggara Kasih|Hari Bhatara Sri)",
-    "o": None,
+    "o": None,  # otonan of family members (birth date with year)
+    "g": None,  # yearly birthdays
 }
-CATS = "upktbo"
-TIMES = "sp"
-DEFAULT_SUB = {"c": "upk", "t": "sp", "o": []}
+CATS = "upktbog"
+TIMES = "spw"   # s = 18:00 the day before, p = 05:30 on the day, w = 18:00 seven days before (birthdays & otonan only)
+DEFAULT_SUB = {"c": "upkog", "t": "sp", "o": []}
 LANGS = ("id", "en", "ru", "de")
 
 # ---------------- texts in 4 languages ----------------
@@ -58,18 +68,20 @@ TX = {
   "out": "Tanggal ini di luar jangkauan data kalender ({0} – {1}).",
   "no_rr": "Tidak ada rerainan khusus.",
   "who": "Untuk siapa", "prep": "Persiapan", "more": "Latar belakang lengkap ada di aplikasi.",
-  "cats": {"u": "Rerainan utama", "p": "Purnama & Tilem", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Otonan keluarga"},
-  "times": {"s": "Sehari sebelumnya, 18.00", "p": "Pada harinya, 05.30"},
+  "cats": {"u": "Rerainan utama", "p": "Purnama & Tilem", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Otonan keluarga", "g": "Ulang tahun"},
+  "times": {"s": "Sehari sebelumnya, 18.00", "p": "Pada harinya, 05.30", "w": "7 hari sebelumnya, 18.00 (ulang tahun & otonan)"},
   "and": " dan ",
   "off": "🔕 Pengingat <b>nonaktif</b>. Pilih kategori dan waktu di bawah untuk mengaktifkan.",
   "on": "🔔 Pengingat <b>aktif</b>", "for": "Untuk", "when": "Waktu (WITA)", "births": "Tanggal lahir",
-  "no_births": "Belum ada tanggal lahir. Tambahkan keluarga di tab Saya pada aplikasi, lalu tekan 'Aktifkan pengingat di bot'.",
+  "no_births": "Belum ada ulang tahun. Tambahkan keluarga dan teman di tab Saya pada aplikasi.",
   "family_btn": "📅 Atur keluarga di aplikasi",
   "tap": "Ketuk untuk mengubah:", "after_set": "Ubah dengan /pengingat · hentikan dengan /stop",
   "bad": "Maaf, pengaturan tidak terbaca. Coba lagi dari aplikasi atau gunakan /pengingat.",
   "stopped": "🔕 Semua pengingat dihentikan. Aktifkan lagi kapan saja dengan /pengingat.",
   "saved": "Tersimpan", "tomorrow": "Besok", "today": "Hari ini",
   "oton": "🎂 <b>Otonan</b> untuk yang lahir {0}",
+  "bday": "🎂 <b>{0}</b> berulang tahun", "bday_age": "🎂 <b>{0}</b> berulang tahun ke-{1}", "oton_n": "🌺 <b>Otonan {0}</b>",
+  "in7": "7 hari lagi", "people": "Ulang tahun tersimpan: {0} ({1} dengan otonan)",
   "lang_q": "🌐 Pilih bahasa:", "lang_ok": "✅ Bahasa: Bahasa Indonesia",
   "cmds": ["Buka Kalender Bali", "Wewaran dan rerainan hari ini", "Wewaran dan rerainan besok", "Atur pengingat hari suci", "Ganti bahasa", "Hentikan pengingat", "Cara memakai"],
   "desc": "Kalender Bali: wuku, wewaran, purnama & tilem, rerainan beserta arti dan latar belakangnya, hari baik upacara, otonan keluarga dan pengingat hari suci. Tekan Start lalu Buka Kalender.",
@@ -85,18 +97,20 @@ TX = {
   "out": "This date is outside the calendar data ({0} – {1}).",
   "no_rr": "No special holy day.",
   "who": "For whom", "prep": "What to do", "more": "The full background is in the app.",
-  "cats": {"u": "Main holy days", "p": "Full & new moon", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Family otonan"},
-  "times": {"s": "The day before, 18:00", "p": "On the day, 05:30"},
+  "cats": {"u": "Main holy days", "p": "Full & new moon", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Family otonan", "g": "Birthdays"},
+  "times": {"s": "The day before, 18:00", "p": "On the day, 05:30", "w": "7 days before, 18:00 (birthdays & otonan)"},
   "and": " and ",
   "off": "🔕 Reminders are <b>off</b>. Choose categories and times below to switch them on.",
   "on": "🔔 Reminders are <b>on</b>", "for": "For", "when": "Time (Bali, WITA)", "births": "Birth dates",
-  "no_births": "No birth dates yet. Add your family in the Me tab of the app, then tap 'Turn on reminders in the bot'.",
+  "no_births": "No birthdays yet. Add family and friends in the Me tab of the app.",
   "family_btn": "📅 Family in the app",
   "tap": "Tap to change:", "after_set": "Change with /reminders · stop with /stop",
   "bad": "Sorry, these settings could not be read. Try again from the app or use /reminders.",
   "stopped": "🔕 All reminders stopped. Switch them on again any time with /reminders.",
   "saved": "Saved", "tomorrow": "Tomorrow", "today": "Today",
   "oton": "🎂 <b>Otonan</b> for the person born {0}",
+  "bday": "🎂 <b>{0}</b>'s birthday", "bday_age": "🎂 <b>{0}</b>'s birthday, turns {1}", "oton_n": "🌺 <b>Otonan of {0}</b>",
+  "in7": "In 7 days", "people": "Birthdays saved: {0} ({1} with otonan)",
   "lang_q": "🌐 Choose a language:", "lang_ok": "✅ Language: English",
   "cmds": ["Open the Balinese calendar", "Today's wewaran and holy days", "Tomorrow's wewaran and holy days", "Holy day reminders", "Change language", "Stop reminders", "How to use"],
   "desc": "Balinese calendar: wuku, wewaran, full and new moon, Balinese Hindu holy days with their meaning and background, good days for ceremonies, family otonan and reminders. Tap Start, then Open calendar.",
@@ -112,18 +126,20 @@ TX = {
   "out": "Эта дата вне диапазона календаря ({0} – {1}).",
   "no_rr": "Особых праздников нет.",
   "who": "Для кого", "prep": "Что делают", "more": "Полная история праздника — в приложении.",
-  "cats": {"u": "Главные праздники", "p": "Полнолуние и новолуние", "k": "Каджен Кливон", "t": "Тумпек", "b": "Буда, Ангара Касих, Бхатара Шри", "o": "Отонан семьи"},
-  "times": {"s": "Накануне, 18:00", "p": "В сам день, 05:30"},
+  "cats": {"u": "Главные праздники", "p": "Полнолуние и новолуние", "k": "Каджен Кливон", "t": "Тумпек", "b": "Буда, Ангара Касих, Бхатара Шри", "o": "Отонан семьи", "g": "Дни рождения"},
+  "times": {"s": "Накануне, 18:00", "p": "В сам день, 05:30", "w": "За 7 дней, 18:00 (дни рождения и отонан)"},
   "and": " и ",
   "off": "🔕 Напоминания <b>выключены</b>. Выберите категории и время ниже, чтобы включить.",
   "on": "🔔 Напоминания <b>включены</b>", "for": "Для", "when": "Время (Бали, WITA)", "births": "Даты рождения",
-  "no_births": "Дат рождения пока нет. Добавьте семью во вкладке «Профиль» в приложении и нажмите «Включить напоминания в боте».",
+  "no_births": "Дней рождения пока нет. Добавьте семью и друзей во вкладке «Профиль» в приложении.",
   "family_btn": "📅 Семья в приложении",
   "tap": "Нажмите, чтобы изменить:", "after_set": "Изменить: /reminders · остановить: /stop",
   "bad": "Не удалось прочитать настройки. Попробуйте снова из приложения или через /reminders.",
   "stopped": "🔕 Все напоминания остановлены. Включить снова: /reminders.",
   "saved": "Сохранено", "tomorrow": "Завтра", "today": "Сегодня",
   "oton": "🎂 <b>Отонан</b> для родившегося {0}",
+  "bday": "🎂 День рождения: <b>{0}</b>", "bday_age": "🎂 День рождения: <b>{0}</b>, исполняется {1}", "oton_n": "🌺 <b>Отонан: {0}</b>",
+  "in7": "Через 7 дней", "people": "Сохранено дней рождения: {0} (с отонаном: {1})",
   "lang_q": "🌐 Выберите язык:", "lang_ok": "✅ Язык: русский",
   "cmds": ["Открыть балийский календарь", "Вевараны и праздники сегодня", "Вевараны и праздники завтра", "Напоминания о праздниках", "Сменить язык", "Остановить напоминания", "Как пользоваться"],
   "desc": "Балийский календарь: вуку, вевараны, полнолуние и новолуние, праздники балийского индуизма с объяснением и историей, благоприятные дни для церемоний, отонан семьи и напоминания. Нажмите «Старт», затем «Открыть календарь».",
@@ -139,18 +155,20 @@ TX = {
   "out": "Dieses Datum liegt außerhalb der Kalenderdaten ({0} – {1}).",
   "no_rr": "Kein besonderer Feiertag.",
   "who": "Für wen", "prep": "Was man tut", "more": "Den ganzen Hintergrund findest du in der App.",
-  "cats": {"u": "Hauptfeiertage", "p": "Voll- & Neumond", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Otonan der Familie"},
-  "times": {"s": "Am Vortag, 18:00", "p": "Am Tag selbst, 05:30"},
+  "cats": {"u": "Hauptfeiertage", "p": "Voll- & Neumond", "k": "Kajeng Kliwon", "t": "Tumpek", "b": "Buda, Anggara Kasih, Bhatara Sri", "o": "Otonan der Familie", "g": "Geburtstage"},
+  "times": {"s": "Am Vortag, 18:00", "p": "Am Tag selbst, 05:30", "w": "7 Tage vorher, 18:00 (Geburtstage & Otonan)"},
   "and": " und ",
   "off": "🔕 Erinnerungen sind <b>aus</b>. Wähle unten Kategorien und Zeiten, um sie einzuschalten.",
   "on": "🔔 Erinnerungen sind <b>an</b>", "for": "Für", "when": "Zeit (Bali, WITA)", "births": "Geburtsdaten",
-  "no_births": "Noch keine Geburtsdaten. Füge deine Familie im Tab Profil der App hinzu und tippe auf 'Erinnerungen im Bot aktivieren'.",
+  "no_births": "Noch keine Geburtstage. Füge Familie und Freunde im Tab Profil der App hinzu.",
   "family_btn": "📅 Familie in der App",
   "tap": "Zum Ändern tippen:", "after_set": "Ändern mit /reminders · stoppen mit /stop",
   "bad": "Die Einstellungen konnten nicht gelesen werden. Versuche es erneut aus der App oder mit /reminders.",
   "stopped": "🔕 Alle Erinnerungen gestoppt. Jederzeit wieder einschalten mit /reminders.",
   "saved": "Gespeichert", "tomorrow": "Morgen", "today": "Heute",
   "oton": "🎂 <b>Otonan</b> für die Person, geboren am {0}",
+  "bday": "🎂 Geburtstag: <b>{0}</b>", "bday_age": "🎂 Geburtstag: <b>{0}</b>, wird {1}", "oton_n": "🌺 <b>Otonan: {0}</b>",
+  "in7": "In 7 Tagen", "people": "Gespeicherte Geburtstage: {0} ({1} mit Otonan)",
   "lang_q": "🌐 Sprache wählen:", "lang_ok": "✅ Sprache: Deutsch",
   "cmds": ["Balinesischen Kalender öffnen", "Wewaran und Feiertage heute", "Wewaran und Feiertage morgen", "Erinnerungen an Feiertage", "Sprache ändern", "Erinnerungen stoppen", "So funktioniert es"],
   "desc": "Balinesischer Kalender: Wuku, Wewaran, Voll- und Neumond, Feiertage des balinesischen Hinduismus mit Bedeutung und Hintergrund, gute Tage für Zeremonien, Otonan der Familie und Erinnerungen. Tippe auf Start, dann auf Kalender öffnen.",
@@ -200,9 +218,10 @@ def save_json(name, obj):
     os.replace(tmp, _path(name))
 
 
-SUBS = {}   # chat_id (str) -> {"c": "upk", "t": "sp", "o": ["19900101", ...]}
+SUBS = {}   # chat_id (str) -> {"c": "upk", "t": "sp", "o": ["19900101", ...], "p": [[name, "1985-03-03" or "--03-21", otonan 0/1], ...]}
 USERS = {}  # chat_id (str) -> {"l": "en", "x": 1}; x = language chosen by the user (not guessed)
-SENT = {}   # "s"/"p" -> date string of the last run
+SENT = {}   # "s"/"p"/"w" -> date string of the last run
+LOCK = threading.RLock()  # the web server and the Telegram loop share SUBS/USERS
 DATA = None
 DATA_AT = 0.0
 
@@ -341,7 +360,7 @@ def send(chat_id, text, markup="open"):
 def parse_payload(p):
     """'r_upko_sp_en_19900101_19951224' from the Mini App -> (subscription dict, language or None), or None.
     The language part is optional (older links have none)."""
-    m = re.fullmatch(r"r_([upktbo]*|-)_([sp]*|-)(?:_(id|en|ru|de))?((?:_\d{8}){0,4})", p or "")
+    m = re.fullmatch(r"r_([upktbog]*|-)_([spw]*|-)(?:_(id|en|ru|de))?((?:_\d{8}){0,4})", p or "")
     if not m:
         return None
     births = []
@@ -361,12 +380,13 @@ def settings_text(sub, lang="id"):
         return t["off"]
     cats = ", ".join(t["cats"][k] for k in sub["c"])
     times = t["and"].join(t["times"][k] for k in sub["t"])
-    s = f"{t['on']}\n<b>{t['for']}:</b> {esc(cats)}\n<b>{t['when']}:</b> {times}"
-    if "o" in sub["c"]:
-        if sub["o"]:
-            s += f"\n<b>{t['births']}:</b> " + ", ".join(f"{b[6:]}-{b[4:6]}-{b[:4]}" for b in sub["o"])
-        else:
-            s += f"\n<i>{t['no_births']}</i>"
+    s = f"{t['on']}\n<b>{t['for']}:</b> {esc(cats)}\n<b>{t['when']}:</b> {esc(times)}"
+    if sub.get("p"):
+        s += "\n" + tx(lang, "people", len(sub["p"]), sum(1 for x in sub["p"] if x[2] and x[1][:2] != "--"))
+    elif "o" in sub["c"] and sub["o"]:
+        s += f"\n<b>{t['births']}:</b> " + ", ".join(f"{b[6:]}-{b[4:6]}-{b[:4]}" for b in sub["o"])
+    elif "o" in sub["c"] or "g" in sub["c"]:
+        s += f"\n<i>{t['no_births']}</i>"
     return s
 
 
@@ -413,6 +433,9 @@ def handle_message(msg):
         if lang:
             set_lang(chat_id, lang, True)  # the language chosen in the Mini App
         lang = user_lang(chat_id)
+        old = get_sub(chat_id)
+        if old.get("p"):  # birthdays came through the sync: keep them, the link only carries 4 dates
+            sub = dict(old, c=sub["c"], t=sub["t"])
         set_sub(chat_id, sub)
         send(chat_id, settings_text(sub, lang) + "\n\n" + tx(lang, "after_set"), settings_markup(sub, lang))
         return
@@ -476,11 +499,19 @@ def handle_callback(cq):
 
 
 # ---------------- scheduler ----------------
-def items_for(sub, day, lang="id"):
+def birthday_on(b, day):
+    """b is '1985-03-03' or '--03-21'. 29 February is remembered on 28 February in other years."""
+    m, d = int(b[-5:-3]), int(b[-2:])
+    if m == 2 and d == 29 and not (day.year % 4 == 0 and (day.year % 100 != 0 or day.year % 400 == 0)):
+        d = 28
+    return day.month == m and day.day == d
+
+
+def items_for(sub, day, lang="id", people_only=False):
     """Lines to send to one subscriber for one day."""
     x = DATA["byDate"].get(day.isoformat()) if DATA else None
     out = []
-    if x:
+    if x and not people_only:
         for r in x["rr"]:
             if any(CAT_RE.get(k) and re.search(CAT_RE[k], r) for k in sub["c"]):
                 g = guide_for(r)
@@ -490,7 +521,15 @@ def items_for(sub, day, lang="id"):
                     if gtext(g, "p", lang):
                         line += f"\n<i>{tx(lang, 'prep')}:</i> {esc(gtext(g, 'p', lang))}"
                 out.append(line)
-    if "o" in sub["c"]:
+    people = sub.get("p")
+    if people:
+        for name, b, oton in people:
+            year = None if b[:2] == "--" else int(b[:4])
+            if "g" in sub["c"] and birthday_on(b, day):
+                out.append(tx(lang, "bday_age", esc(name), day.year - year) if year and day.year > year else tx(lang, "bday", esc(name)))
+            if "o" in sub["c"] and year and oton and is_otonan(dt.date.fromisoformat(b), day):
+                out.append(tx(lang, "oton_n", esc(name)))
+    elif "o" in sub["c"]:
         for b in sub["o"]:
             birth = dt.date(int(b[:4]), int(b[4:6]), int(b[6:]))
             if is_otonan(birth, day):
@@ -504,9 +543,10 @@ def run_reminders(now):
     jobs = []
     if (now.hour, now.minute) >= EVENING and now.hour < 22:
         jobs.append(("s", today + dt.timedelta(1), "tomorrow"))
+        jobs.append(("w", today + dt.timedelta(7), "in7"))
     if (now.hour, now.minute) >= MORNING and now.hour < 10:
         jobs.append(("p", today, "today"))
-    for key, day, word in jobs:  # word: "tomorrow" / "today"
+    for key, day, word in jobs:  # word: "tomorrow" / "today" / "in7"
         if SENT.get(key) == today.isoformat():
             continue
         refresh_data()
@@ -524,7 +564,7 @@ def run_reminders(now):
             head = f"🙏 <b>{tx(lang, word)}, {date_label(day, lang)}</b>"
             if x:
                 head += f"\n{N['sapta'][x['s']]} {N['panca'][x['p']]} · Wuku {N['wuku'][x['wuku']]} · Sasih {x['sas']}"
-            lines = items_for(sub, day, lang)
+            lines = items_for(sub, day, lang, people_only=(key == "w"))
             if not lines:
                 continue
             try:
@@ -540,6 +580,116 @@ def run_reminders(now):
                 print(f"Reminder to {chat_id} failed: {e}", flush=True)
             time.sleep(0.05)  # stay far below Telegram's rate limit
         print(f"Reminders '{key}' for {day}: {sent} sent", flush=True)
+
+
+# ---------------- sync from the Mini App ----------------
+def check_init_data(init):
+    """Telegram signs the Mini App's initData with the bot token. Returns the user's id, or None."""
+    try:
+        pairs = dict(urllib.parse.parse_qsl(init or "", keep_blank_values=True, strict_parsing=True))
+    except ValueError:
+        return None
+    got = pairs.pop("hash", "")
+    check = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+    secret = hmac.new(b"WebAppData", TOKEN.encode(), hashlib.sha256).digest()
+    if not got or not hmac.compare_digest(hmac.new(secret, check.encode(), hashlib.sha256).hexdigest(), got):
+        return None
+    if time.time() - int(pairs.get("auth_date", "0") or 0) > 7 * 86400:
+        return None
+    try:
+        return int(json.loads(pairs.get("user", "{}"))["id"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def clean_people(raw):
+    out = []
+    for item in (raw if isinstance(raw, list) else [])[:MAX_PEOPLE]:
+        try:
+            name, b, oton = str(item[0]).strip()[:24], str(item[1]), 1 if item[2] else 0
+            m = re.fullmatch(r"(\d{4}|-)-(\d\d)-(\d\d)", b)
+            if not name or not m:
+                continue
+            year = 2000 if m.group(1) == "-" else int(m.group(1))  # 2000: a leap year, so 29 Feb is fine without a year
+            dt.date(year, int(m.group(2)), int(m.group(3)))
+            if m.group(1) != "-" and not 1900 <= year <= dt.date.today().year:
+                continue
+            out.append([name, b, oton if m.group(1) != "-" else 0])  # no year: no otonan
+        except (ValueError, TypeError, IndexError):
+            continue
+    return out
+
+
+def sync(body):
+    """Body from the Mini App: {init, c, t, lang, lx, people}. Saves settings and birthdays of that user."""
+    uid = check_init_data(body.get("init"))
+    if not uid:
+        return 403, {"ok": False, "error": "auth"}
+    people = clean_people(body.get("people"))
+    c = "".join(k for k in CATS if k in str(body.get("c", "")))
+    t = "".join(k for k in TIMES if k in str(body.get("t", "")))
+    with LOCK:
+        known = str(uid) in USERS or str(uid) in SUBS
+        old = get_sub(uid)
+        sub = dict(old, c=c, t=t, p=people,
+                   o=[b.replace("-", "") for _, b, o in people if o and b[:2] != "--"])
+        set_sub(uid, sub)
+        if body.get("lang") in LANGS:
+            set_lang(uid, body["lang"], bool(body.get("lx")))
+    if not known:  # can the bot write to this user? (only after they pressed Start once)
+        try:
+            call("sendChatAction", {"chat_id": uid, "action": "typing"}, timeout=10)
+            known = True
+        except Exception:
+            pass
+    return 200, {"ok": True, "known": known, "people": len(people)}
+
+
+ALLOWED_ORIGIN = "/".join(WEBAPP_URL.split("/")[:3])  # https://<user>.github.io
+
+
+class SyncHandler(BaseHTTPRequestHandler):
+    def _reply(self, code, obj):
+        data = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        self._reply(204, {})
+
+    def do_GET(self):
+        self._reply(200, {"ok": True, "service": "kalender-bali-bot"})
+
+    def do_POST(self):
+        if self.path.split("?")[0] != "/sync":
+            return self._reply(404, {"ok": False})
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= 64 * 1024:
+            return self._reply(413, {"ok": False})
+        try:
+            body = json.loads(self.rfile.read(n).decode())
+            code, obj = sync(body if isinstance(body, dict) else {})
+        except Exception as e:
+            print(f"Sync failed: {e}", flush=True)
+            code, obj = 400, {"ok": False}
+        self._reply(code, obj)
+
+    def log_message(self, *args):
+        pass  # no request logs: they would contain nothing useful
+
+
+def start_web():
+    if not PORT:
+        return
+    srv = ThreadingHTTPServer(("0.0.0.0", PORT), SyncHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(f"Sync server on port {PORT}", flush=True)
 
 
 # ---------------- main ----------------
@@ -565,6 +715,7 @@ def main():
     USERS = load_json("users.json", {})
     SENT = load_json("sent.json", {})
     refresh_data(force=True)
+    start_web()
     while True:
         try:
             setup()
@@ -576,7 +727,8 @@ def main():
     offset = None
     while True:
         try:
-            run_reminders(dt.datetime.now(WITA))
+            with LOCK:
+                run_reminders(dt.datetime.now(WITA))
         except Exception as e:
             print(f"Reminder run failed: {e}", flush=True)
         try:
@@ -587,10 +739,11 @@ def main():
             for upd in res.get("result", []):
                 offset = upd["update_id"] + 1
                 try:
-                    if "callback_query" in upd:
-                        handle_callback(upd["callback_query"])
-                    elif "message" in upd and "chat" in upd["message"]:
-                        handle_message(upd["message"])
+                    with LOCK:
+                        if "callback_query" in upd:
+                            handle_callback(upd["callback_query"])
+                        elif "message" in upd and "chat" in upd["message"]:
+                            handle_message(upd["message"])
                 except Exception as e:
                     print(f"Could not answer update {upd.get('update_id')}: {e}", flush=True)
         except urllib.error.HTTPError as e:

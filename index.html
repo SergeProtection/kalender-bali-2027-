@@ -86,6 +86,10 @@ body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
 .day .ev{display:flex;flex-direction:column;gap:2px;padding-top:2px}
 .day .ev i{display:block;width:5px;height:5px;border-radius:50%;background:var(--red)}
 .day .ev i.k{background:#111}
+.day .ev i.bd{background:#c58b00}
+.person .ln{grid-column:1/-1;font-size:13px;margin-top:2px}
+.person .ln small{color:var(--soft)}
+.form .ck{margin-top:18px}
 .day.today{box-shadow:inset 0 0 0 2px var(--red)}
 .day.sel{box-shadow:inset 0 0 0 2px #111}
 .ingk{padding:5px 2px;text-align:center;font:700 11px/1 var(--head);color:var(--red);letter-spacing:.4px;background:var(--paper)}
@@ -276,6 +280,7 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
     <div class="sec"><div class="legend">
       <span><i style="background:var(--red)"></i><span data-i18n="lg_pur"></span></span><span><i style="background:#111"></i><span data-i18n="lg_til"></span></span>
       <span><i style="background:var(--red);width:6px;height:6px"></i><span data-i18n="lg_rr"></span></span><span><i style="background:#111;width:6px;height:6px"></i>Kajeng Kliwon</span>
+      <span><i style="background:#c58b00;width:6px;height:6px"></i><span data-i18n="lg_bd"></span></span>
       <span style="color:var(--red);font-weight:700">7</span><span data-i18n="lg_num"></span>
     </div></div>
     <div class="sec"><h3 data-i18n="l_rr"></h3><ol id="lrr"></ol></div>
@@ -332,10 +337,14 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
   <section class="view" id="v-me"><div class="pad" id="me">
     <div class="h2" data-i18n="fam_h"></div>
     <div class="muted" style="font-size:12.5px;margin-bottom:4px" data-i18n="fam_explain"></div>
+    <div class="hscroll" id="famf"></div>
     <div id="fam"></div>
     <div class="form" style="margin-top:8px">
-      <div><label for="p-n" data-i18n="p_name"></label><input id="p-n" data-i18n-ph="p_name_ph" maxlength="24"></div>
-      <div><label for="p-d" data-i18n="p_birth"></label><input type="date" id="p-d" min="1900-01-01" max="2027-12-31"></div>
+      <div class="full"><label for="p-n" data-i18n="p_name"></label><input id="p-n" data-i18n-ph="p_name_ph" maxlength="24"></div>
+      <div><label for="p-dd" data-i18n="p_day"></label><select id="p-dd"></select></div>
+      <div><label for="p-mm" data-i18n="p_month"></label><select id="p-mm"></select></div>
+      <div><label for="p-yy" data-i18n="p_year"></label><select id="p-yy"></select></div>
+      <div><label class="ck"><input type="checkbox" id="p-o" checked> <span data-i18n="p_oton"></span></label></div>
     </div>
     <button class="btn" id="p-add" data-i18n="p_add"></button>
     <div id="p-prev"></div>
@@ -348,10 +357,12 @@ details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
       <label class="ck"><input type="checkbox" data-c="k" checked> <span data-i18n="rem_k"></span></label>
       <label class="ck"><input type="checkbox" data-c="t"> <span data-i18n="rem_t"></span></label>
       <label class="ck"><input type="checkbox" data-c="b"> <span data-i18n="rem_b"></span></label>
+      <label class="ck"><input type="checkbox" data-c="g" checked> <span data-i18n="rem_g"></span></label>
       <label class="ck"><input type="checkbox" data-c="o" checked> <span data-i18n="rem_o"></span></label>
       <div style="font-size:12.5px;margin:8px 0 2px" data-i18n="rem_when"></div>
       <label class="ck"><input type="checkbox" data-t="s" checked> <span data-i18n="rem_s"></span></label>
       <label class="ck"><input type="checkbox" data-t="p" checked> <span data-i18n="rem_pm"></span></label>
+      <label class="ck"><input type="checkbox" data-t="w" checked> <span data-i18n="rem_w"></span></label>
       <button class="btn redb" id="rem-go" data-i18n="rem_go"></button>
       <div class="src" data-i18n="rem_note"></div>
     </div>
@@ -412,7 +423,7 @@ const I18N = {
  next_holy: ["Hari suci berikutnya", "Next holy days", "Ближайшие праздники", "Nächste Feiertage"],
  today_caps: ["HARI INI", "TODAY", "СЕГОДНЯ", "HEUTE"],
  days_left: ["hari lagi", "days left", "дн. осталось", "Tage noch"],
- add_family_hint: ["Tambahkan tanggal lahir keluarga di tab <b>Saya</b> untuk melihat otonan di sini.", "Add your family's birth dates in the <b>Me</b> tab to see their otonan here.", "Добавьте даты рождения семьи во вкладке <b>Профиль</b>, чтобы видеть здесь их отонан.", "Trage im Tab <b>Profil</b> die Geburtstage der Familie ein, um hier ihr Otonan zu sehen."],
+ add_family_hint: ["Tambahkan ulang tahun keluarga dan teman di tab <b>Saya</b>.", "Add the birthdays of family and friends in the <b>Me</b> tab.", "Добавьте дни рождения семьи и друзей во вкладке <b>Профиль</b>.", "Trage im Tab <b>Profil</b> die Geburtstage von Familie und Freunden ein."],
  next14: ["14 hari ke depan", "Next 14 days", "Следующие 14 дней", "Nächste 14 Tage"],
  none14: ["Tidak ada rerainan dalam 14 hari ke depan.", "No holy days in the next 14 days.", "В ближайшие 14 дней праздников нет.", "Keine Feiertage in den nächsten 14 Tagen."],
  remind_q: ["🔔 Ingin diingatkan?", "🔔 Want a reminder?", "🔔 Нужны напоминания?", "🔔 Erinnerung gewünscht?"],
@@ -544,20 +555,20 @@ const I18N = {
  learn_tum: ["Tumpek", "Tumpek", "Тумпек", "Tumpek"],
  learn_ny: ["Nyepi &amp; Siwaratri", "Nyepi &amp; Siwaratri", "Ньепи и Сиваратри", "Nyepi &amp; Siwaratri"],
  // me tab
- fam_h: ["Keluarga &amp; Otonan", "Family &amp; otonan", "Семья и отонан", "Familie &amp; Otonan"],
- fam_explain: ["Otonan adalah hari kelahiran menurut kalender Bali, setiap 210 hari pada saptawara, pancawara dan wuku yang sama dengan hari lahir.", "Otonan is the Balinese birthday: every 210 days, on the same saptawara, pancawara and wuku as the day of birth.", "Отонан — балийский день рождения: раз в 210 дней, в тот же саптавара, панчавара и вуку, что и день рождения.", "Otonan ist der balinesische Geburtstag: alle 210 Tage, am selben Saptawara, Pancawara und Wuku wie der Geburtstag."],
- fam_empty: ["Belum ada data. Tambahkan nama dan tanggal lahir untuk menghitung otonan.", "No one added yet. Add a name and birth date to calculate the otonan.", "Пока никого нет. Добавьте имя и дату рождения, чтобы рассчитать отонан.", "Noch niemand eingetragen. Name und Geburtsdatum eingeben, um das Otonan zu berechnen."],
+ fam_h: ["🎂 Ulang tahun &amp; otonan", "🎂 Birthdays &amp; otonan", "🎂 Дни рождения и отонан", "🎂 Geburtstage &amp; Otonan"],
+ fam_explain: ["Simpan ulang tahun keluarga dan teman. Dengan tahun lahir, aplikasi juga menghitung otonan (hari lahir Bali, setiap 210 hari). Tanpa tahun: hanya ulang tahun tahunan.", "Keep the birthdays of family and friends. With the birth year, the app also works out the otonan (Balinese birthday, every 210 days). Without a year: only the yearly birthday.", "Сохраняйте дни рождения семьи и друзей. Если указан год рождения, приложение рассчитает и отонан (балийский день рождения, раз в 210 дней). Без года — только ежегодный день рождения.", "Speichere die Geburtstage von Familie und Freunden. Mit Geburtsjahr berechnet die App auch das Otonan (balinesischer Geburtstag, alle 210 Tage). Ohne Jahr: nur der jährliche Geburtstag."],
+ fam_empty: ["Belum ada. Tambahkan nama dan tanggal lahir di bawah.", "No one yet. Add a name and birthday below.", "Пока никого нет. Добавьте имя и дату рождения ниже.", "Noch niemand. Unten Name und Geburtstag eintragen."],
  p_name: ["Nama", "Name", "Имя", "Name"],
  p_name_ph: ["mis. Putu", "e.g. Putu", "напр. Путу", "z. B. Putu"],
  p_birth: ["Tanggal lahir", "Date of birth", "Дата рождения", "Geburtsdatum"],
- p_add: ["＋ Tambah anggota keluarga", "＋ Add family member", "＋ Добавить члена семьи", "＋ Familienmitglied hinzufügen"],
+ p_add: ["＋ Tambah", "＋ Add", "＋ Добавить", "＋ Hinzufügen"],
  p_born: ["Lahir {0}", "Born {0}", "Родился(-ась) {0}", "Geboren {0}"],
  p_next: ["Otonan berikutnya", "Next otonan", "Следующий отонан", "Nächstes Otonan"],
  p_today: ["(hari ini!)", "(today!)", "(сегодня!)", "(heute!)"],
  p_in: ["({0} hari lagi)", "(in {0} days)", "(через {0} дн.)", "(in {0} Tagen)"],
  p_del: ["Hapus {0}?", "Delete {0}?", "Удалить {0}?", "{0} löschen?"],
- p_fill: ["Isi nama dan tanggal lahir", "Enter a name and birth date", "Введите имя и дату рождения", "Name und Geburtsdatum eingeben"],
- p_max: ["Maksimal 12 orang", "At most 12 people", "Не более 12 человек", "Höchstens 12 Personen"],
+ p_fill: ["Isi nama, tanggal dan bulan", "Enter a name, day and month", "Введите имя, день и месяц", "Name, Tag und Monat eingeben"],
+ p_max: ["Maksimal 100 orang", "At most 100 people", "Не более 100 человек", "Höchstens 100 Personen"],
  saved: ["Tersimpan", "Saved", "Сохранено", "Gespeichert"],
  rem_h: ["🔔 Pengingat lewat Telegram", "🔔 Telegram reminders", "🔔 Напоминания в Telegram", "🔔 Erinnerungen per Telegram"],
  rem_intro: ["Bot mengirim pesan untuk hari-hari yang dipilih:", "The bot sends a message for the days you choose:", "Бот пришлёт сообщение о выбранных днях:", "Der Bot schickt eine Nachricht zu den gewählten Tagen:"],
@@ -566,12 +577,12 @@ const I18N = {
  rem_k: ["Kajeng Kliwon", "Kajeng Kliwon", "Каженг Кливон", "Kajeng Kliwon"],
  rem_t: ["Tumpek", "Tumpek", "Тумпек", "Tumpek"],
  rem_b: ["Buda Wage, Buda Kliwon, Anggara Kasih, Bhatara Sri", "Buda Wage, Buda Kliwon, Anggara Kasih, Bhatara Sri", "Буда Ваге, Буда Кливон, Ангара Касих, Бхатара Шри", "Buda Wage, Buda Kliwon, Anggara Kasih, Bhatara Sri"],
- rem_o: ["Otonan anggota keluarga di atas", "Otonan of the family members above", "Отонан членов семьи выше", "Otonan der Familienmitglieder oben"],
+ rem_o: ["🌺 Otonan (dari daftar ulang tahun)", "🌺 Otonan (from the birthday list)", "🌺 Отонан (из списка дней рождения)", "🌺 Otonan (aus der Geburtstagsliste)"],
  rem_when: ["Waktu pengiriman (WITA, waktu Bali):", "When (WITA, Bali time):", "Когда (WITA, время Бали):", "Wann (WITA, Bali-Zeit):"],
  rem_s: ["Sehari sebelumnya, pukul 18.00 (untuk persiapan)", "The evening before, 6 p.m. (to prepare)", "Накануне в 18:00 (чтобы подготовиться)", "Am Vorabend, 18 Uhr (zur Vorbereitung)"],
  rem_pm: ["Pada harinya, pukul 05.30", "On the day, 5:30 a.m.", "В сам день, в 5:30", "Am Tag selbst, 5:30 Uhr"],
- rem_go: ["Aktifkan pengingat di bot", "Turn on reminders in the bot", "Включить напоминания в боте", "Erinnerungen im Bot aktivieren"],
- rem_note: ["Tombol ini membuka chat bot. Ketuk <b>Mulai/Start</b> bila diminta. Ubah atau hentikan kapan saja dengan /pengingat atau /stop.", "This opens the bot chat. Tap <b>Start</b> if asked. Change or stop any time with /pengingat or /stop.", "Кнопка открывает чат с ботом. Нажмите <b>Start</b>, если нужно. Изменить или отключить можно командами /pengingat и /stop.", "Öffnet den Chat mit dem Bot. Bei Bedarf <b>Start</b> tippen. Ändern oder beenden jederzeit mit /pengingat oder /stop."],
+ rem_go: ["Simpan pengingat", "Save reminders", "Сохранить напоминания", "Erinnerungen speichern"],
+ rem_note: ["Disimpan langsung di bot. Pertama kali, chat bot terbuka: ketuk <b>Mulai/Start</b>. Perubahan daftar ulang tahun terkirim otomatis. Hentikan kapan saja dengan /stop.", "Saved straight to the bot. The first time, the bot chat opens: tap <b>Start</b>. Changes to the birthday list are sent automatically. Stop any time with /stop.", "Сохраняется прямо в боте. В первый раз откроется чат с ботом — нажмите <b>Start</b>. Изменения в списке дней рождения отправляются автоматически. Отключить: /stop.", "Wird direkt im Bot gespeichert. Beim ersten Mal öffnet sich der Bot-Chat: <b>Start</b> tippen. Änderungen der Geburtstagsliste werden automatisch übertragen. Beenden jederzeit mit /stop."],
  hs_h: ["📱 Layar utama", "📱 Home screen", "📱 Главный экран", "📱 Startbildschirm"],
  hs_title: ["📱 Pasang di layar utama", "📱 Add to home screen", "📱 На главный экран", "📱 Zum Startbildschirm"],
  hs_text: ["Buka kalender langsung dari layar utama HP, seperti aplikasi lain.", "Open the calendar straight from your phone's home screen, like any other app.", "Открывайте календарь прямо с главного экрана, как любое приложение.", "Öffne den Kalender direkt vom Startbildschirm, wie jede andere App."],
@@ -600,9 +611,31 @@ const I18N = {
  ingkel_intro: ["Wuku dibagi ke dalam 6 ingkel yang bergiliran setiap minggu. Selama minggu ingkel tersebut, kurang baik memulai kegiatan yang berkaitan dengan:", "The 30 weeks are divided into 6 ingkel that rotate weekly. During an ingkel week it is not good to start things related to:", "30 недель делятся на 6 ингкел, сменяющихся каждую неделю. В неделю ингкела не стоит начинать дела, связанные с:", "Die 30 Wochen sind in 6 Ingkel geteilt, die wöchentlich wechseln. In einer Ingkel-Woche sollte man nichts beginnen, was zu tun hat mit:"],
  foot_note: ["Data: Desember 2026 – Desember 2027. Perhitungan wewaran, sasih dan rerainan diperiksa terhadap kalender Bali cetak dan kalenderbali.com. Untuk dewasa upacara yang pasti, mohon petunjuk sulinggih atau pemangku setempat.", "Data: December 2026 – December 2027. Wewaran, sasih and holy days are checked against the printed Balinese calendar and kalenderbali.com. For the exact date of a ceremony, ask a local priest (sulinggih or pemangku).", "Данные: декабрь 2026 – декабрь 2027. Веваран, сасих и праздники сверены с печатным балийским календарём и kalenderbali.com. Точную дату обряда уточняйте у местного жреца (сулингих или пемангку).", "Daten: Dezember 2026 – Dezember 2027. Wewaran, Sasih und Feiertage sind mit dem gedruckten balinesischen Kalender und kalenderbali.com abgeglichen. Den genauen Termin einer Zeremonie legt ein örtlicher Priester (Sulinggih oder Pemangku) fest."],
  translated_note: ["", "Translated from Indonesian; Balinese terms are kept as used in Bali.", "Переведено с индонезийского; балийские термины оставлены как на Бали.", "Aus dem Indonesischen übersetzt; balinesische Begriffe wie auf Bali verwendet."],
+ p_day: ["Tanggal", "Day", "День", "Tag"],
+ p_month: ["Bulan", "Month", "Месяц", "Monat"],
+ p_year: ["Tahun (boleh kosong)", "Year (optional)", "Год (необязательно)", "Jahr (optional)"],
+ p_oton: ["Hitung otonan (Hindu Bali)", "Show otonan (Balinese Hindu)", "Показывать отонан (балийский индуизм)", "Otonan anzeigen (balinesischer Hindu)"],
+ p_bad_date: ["Tanggal ini tidak ada", "This date does not exist", "Такой даты нет", "Dieses Datum gibt es nicht"],
+ l_bday: ["Ulang tahun", "Birthday", "День рождения", "Geburtstag"],
+ l_oton: ["Otonan", "Otonan", "Отонан", "Otonan"],
+ turns: ["ke-{0}", "turns {0}", "исполнится {0}", "wird {0}"],
+ ff_all: ["Semua", "All", "Все", "Alle"],
+ ff_g: ["🎂 Ulang tahun", "🎂 Birthdays", "🎂 Дни рождения", "🎂 Geburtstage"],
+ ff_o: ["🌺 Otonan", "🌺 Otonan", "🌺 Отонан", "🌺 Otonan"],
+ no_year_note: ["Hanya ulang tahun tahunan (tanpa tahun lahir)", "Yearly birthday only (no birth year)", "Только ежегодный день рождения (год не указан)", "Nur jährlicher Geburtstag (ohne Geburtsjahr)"],
+ no_oton_note: ["Tanpa otonan", "No otonan", "Без отонана", "Ohne Otonan"],
+ next_bd: ["🎂 Ulang tahun &amp; otonan berikutnya", "🎂 Next birthdays &amp; otonan", "🎂 Ближайшие дни рождения и отонан", "🎂 Nächste Geburtstage &amp; Otonan"],
+ bd_of: ["Ulang tahun {0}", "{0}'s birthday", "День рождения: {0}", "Geburtstag: {0}"],
+ lg_bd: ["Ulang tahun / otonan", "Birthday / otonan", "День рождения / отонан", "Geburtstag / Otonan"],
+ rem_g: ["🎂 Ulang tahun keluarga &amp; teman", "🎂 Birthdays of family &amp; friends", "🎂 Дни рождения семьи и друзей", "🎂 Geburtstage von Familie &amp; Freunden"],
+ rem_w: ["7 hari sebelumnya, pukul 18.00 (ulang tahun &amp; otonan, sempat menyiapkan hadiah)", "7 days before, 6 p.m. (birthdays &amp; otonan, time for a gift)", "За 7 дней в 18:00 (дни рождения и отонан — время для подарка)", "7 Tage vorher, 18 Uhr (Geburtstage &amp; Otonan, Zeit für ein Geschenk)"],
+ sync_ok: ["✅ Tersimpan di bot", "✅ Saved in the bot", "✅ Сохранено в боте", "✅ Im Bot gespeichert"],
+ sync_fail: ["Bot tidak terjangkau, membuka chat bot…", "Could not reach the bot, opening the bot chat…", "Бот недоступен, открываю чат…", "Bot nicht erreichbar, öffne den Bot-Chat …"],
 };
 
 const BOT = 'AksaraBaliBot';
+const SYNC_URL = 'https://bot-production-114214f1.up.railway.app/sync';  // the bot on Railway
+const MAX_PEOPLE = 100;
 const LANGS = ['id','en','ru','de'];
 const tg=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null in a normal browser
 function detectLang(){
@@ -665,6 +698,22 @@ const G=(g,f)=>(g[LANG]&&g[LANG][f])||g.id[f]||'';
 const MAJOR=/^(Hari Raya|Hari Siwaratri|Hari Saraswati|Tawur Kesanga|Ngembak)/;
 function pawOf(k){const n=Math.round((Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-Date.UTC(2026,11,6))/864e5);return(((n+35)%210)+210)%210;}
 function nextOton(birth,from){const n=diffDays(birth,from);if(n<=0)return birth;const r=n%210;return r===0?from:addDays(from,210-r);}
+// ---- birthdays: b is 'YYYY-MM-DD', or '--MM-DD' when the year is not known ----
+const hasYear=p=>p.b[0]!=='-';
+const showOton=p=>hasYear(p)&&p.o!==false;
+const isLeap=y=>y%4===0&&(y%100!==0||y%400===0);
+function bdayIn(p,y){let m=+p.b.slice(-5,-3),d=+p.b.slice(-2);if(m===2&&d===29&&!isLeap(y))d=28;return iso(y,m,d);}
+function nextBday(p,from){const y=+from.slice(0,4);let k=bdayIn(p,y);if(k<from)k=bdayIn(p,y+1);return k;}
+const ageOn=(p,k)=>hasYear(p)?(+k.slice(0,4))-(+p.b.slice(0,4)):0;
+function peopleOn(k){const out=[];const pk=pawOf(k);
+  FAMILY.forEach(p=>{
+    if(bdayIn(p,+k.slice(0,4))===k&&(!hasYear(p)||k>=p.b)) out.push({p,k:'g',age:ageOn(p,k)});
+    if(showOton(p)&&k>=p.b&&pawOf(p.b)===pk) out.push({p,k:'o'});});
+  return out;}
+const peopleLabel=e=>e.k==='g'?`🎂 ${t('bd_of',e.p.n)}${e.age>0?' ('+t('turns',e.age)+')':''}`:`🌺 ${t('oton_of',e.p.n)}`;
+function nextEvents(from,n){
+  const ev=[];FAMILY.forEach(p=>{const nb=nextBday(p,from);ev.push({p,k:'g',d:nb,age:ageOn(p,nb)});if(showOton(p))ev.push({p,k:'o',d:nextOton(p.b,from)});});
+  return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(0,n);}
 
 // ---- storage (Telegram CloudStorage syncs across devices; localStorage as fallback) ----
 const cloudOK=()=>tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9');
@@ -712,7 +761,6 @@ function upcoming(){
   find(d=>'Tilem Sasih '+d.sas,d=>d.til);
   find(d=>d.rr.find(x=>/^Kajeng Kliwon/.test(x)),isKK);
   find(d=>d.rr.find(x=>/^Tumpek|Kuningan/.test(x))||'Tumpek',d=>d.s===6&&d.p===4);
-  FAMILY.forEach(p=>{const k=nextOton(p.b,BASE);out.push({label:t('oton_of',p.n),d:k,oton:1});});
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 function renderHome(){
@@ -734,11 +782,14 @@ function renderHome(){
   h+=`<div class="h3">${t('next_holy')}</div><div class="card">`;
   upcoming().forEach(u=>{const n=diffDays(BASE,u.d);
     h+=`<div class="cd" data-open="${u.d}"><div class="n">${u.oton?'🎂 ':''}${esc(u.label)}</div><div class="c${n===0?' now':''}">${n===0?t('today_caps'):n}${n?`<small>${t('days_left')}</small>`:''}</div><div class="dd">${fmt(u.d,{long:1})}</div></div>`;});
+  h+=`</div><div class="h3">${t('next_bd')}</div><div class="card">`;
+  nextEvents(TODAY,5).forEach(e=>{const n=diffDays(TODAY,e.d);
+    h+=`<div class="cd"${byDate[e.d]?` data-open="${e.d}"`:''}><div class="n">${esc(peopleLabel(e))}</div><div class="c${n===0?' now':''}">${n===0?t('today_caps'):n}${n?`<small>${t('days_left')}</small>`:''}</div><div class="dd">${fmt(e.d,{long:1})}</div></div>`;});
   if(!FAMILY.length) h+=`<div class="empty-note">${t('add_family_hint')}</div>`;
   h+=`</div><div class="h3">${t('next14')}</div><div class="card">`;
   let any=0;
   for(let i=1;i<=14;i++){const k=addDays(BASE,i), x=byDate[k]; if(!x) break;
-    const items=[...x.rr, x.hol, x.cuti].filter(Boolean); if(!items.length) continue; any=1;
+    const items=[...x.rr, x.hol, x.cuti, ...peopleOn(k).map(peopleLabel)].filter(Boolean); if(!items.length) continue; any=1;
     h+=`<div class="ag${isRed(x)||x.rr.some(r=>MAJOR.test(r))?' red':''}" data-open="${k}"><span class="d">${fmt(k,{short:1,noy:1,mshort:1})}</span><span>${esc(items.join(' · '))}</span></div>`;}
   if(!any) h+=`<div class="empty-note">${t('none14')}</div>`;
   h+=`</div><div class="card"><b>${t('remind_q')}</b><div style="font-size:12.5px;margin:3px 0">${t('remind_q2')}</div><button class="btn redb" data-go="v-me">${t('remind_set')}</button></div>`;
@@ -789,7 +840,7 @@ function renderMonth(){
       h+=`<div class="c day${isRed(d)?' red':''}${k===TODAY?' today':''}" data-d="${k}">
         <div class="t1"><span>${TRI_SHORT[d.t]}</span><span class="full">${N.jejepan[d.j]}</span></div>
         <div class="t2"><span class="full">${N.sad[d.sd]}</span><span>${N.panca[d.p]}</span></div>
-        <div class="mid"><div class="ev">${hasRR?'<i></i>':''}${kk?'<i class="k"></i>':''}</div>
+        <div class="mid"><div class="ev">${hasRR?'<i></i>':''}${kk?'<i class="k"></i>':''}${peopleOn(k).length?'<i class="bd"></i>':''}</div>
         <div class="num">${dn}</div>
         <div class="pp">${d.pur?'<span class="moon pur"></span>':d.til?'<span class="moon til"></span>':''}<span>${d.tt}</span></div></div>
         <div class="b1 full"><span>${N.dasa[d.ds]}</span><span>${d.dw}</span></div>
@@ -817,7 +868,7 @@ function openDay(k){
   document.querySelectorAll('.day.sel').forEach(e=>e.classList.remove('sel'));
   const el=document.querySelector(`.day[data-d="${k}"]`); if(el) el.classList.add('sel');
   const tithiTxt=d.ng?`${d.pg} ${d.tt} (${t('ngunaratri')})`:`${d.pg} ${d.tt}`;
-  const famOton=FAMILY.filter(p=>pawOf(p.b)===d.pw);
+  const famEv=peopleOn(k);
   const extra=[];
   if(d.fak) extra.push(`${t('fakultatif')}: ${d.fak.join(', ')}`);
   if(d.per) extra.push(d.per);
@@ -827,7 +878,7 @@ function openDay(k){
      <div class="b">${N.sapta[s]} ${N.panca[d.p]} · Wuku ${N.wuku[d.wuku]}${d.pur?` · <b style="color:var(--red)">${t('lg_pur')}</b>`:''}${d.til?` · <b>${t('lg_til')}</b>`:''}</div></div>
      <button class="sh-x" id="shx" aria-label="${t('close')}">✕</button></div>
    <div class="evs" style="padding-bottom:4px">${guideHTML(d,true)}${extra.map(e=>`<div class="gd nat">${esc(e)}</div>`).join('')}
-     ${famOton.map(p=>`<div class="gd"><b>🎂 ${esc(t('oton_of',p.n))}</b>${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}</div>`).join('')}
+     ${famEv.map(e=>`<div class="gd" style="border-left-color:#c58b00"><b>${esc(peopleLabel(e))}</b>${e.k==='o'?`${N.sapta[d.s]} ${N.panca[d.p]} ${N.wuku[d.wuku]}`:''}</div>`).join('')}
      ${flagsHTML(d)}</div>
    <div class="sh-actions"><button class="btn ghost" id="sh-share">${t('share')}</button><button class="btn ghost" id="sh-find">${t('good_around')}</button></div>
    <div class="kvh">${t('kv_sasih')}</div>
@@ -1004,26 +1055,100 @@ function birthInfo(b){
   const lint=((Math.round((dOf(b)-dOf('2026-12-06'))/864e5))%35+35)%35;
   return {p,s,pc,urip,wk,lint,txt:`${N.sapta[s]} ${N.panca[pc]}, wuku ${N.wuku[wk]}`};
 }
+let famFilter='all';
 function renderFamily(){
+  document.getElementById('famf').innerHTML=FAMILY.length?['all','g','o'].map(f=>`<button class="${f===famFilter?'on':''}" data-ff="${f}">${t('ff_'+f)}</button>`).join(''):'';
   const el=document.getElementById('fam');
   if(!FAMILY.length){el.innerHTML=`<div class="empty-note">${t('fam_empty')}</div>`;return;}
-  el.innerHTML=FAMILY.map((p,i)=>{const bi=birthInfo(p.b), nx=nextOton(p.b,BASE), n=diffDays(BASE,nx);
-    const ups=[nx,addDays(nx,210)].filter(k=>k<=DATA.last);
+  const inDays=k=>{const n=diffDays(TODAY,k);return n===0?`<b>${t('p_today')}</b>`:t('p_in',n);};
+  const link=k=>byDate[k]?`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`:`<b>${fmt(k,{long:1})}</b>`;
+  const rows=FAMILY.map((p,i)=>{const nb=nextBday(p,TODAY), no=showOton(p)?nextOton(p.b,TODAY):null;
+      return {p,i,nb,no,key:famFilter==='g'?nb:famFilter==='o'?no:(no&&no<nb?no:nb)};})
+    .filter(r=>famFilter!=='o'||r.no).sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+  el.innerHTML=rows.map(({p,i,nb,no})=>{
+    const born=hasYear(p)?fmt(p.b):fmt('2000'+p.b.slice(1),{noy:1});
+    let info='';
+    if(showOton(p)){const bi=birthInfo(p.b);info=`<br><b>${bi.txt}</b> · Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}`;}
+    else info=`<br><small class="muted">${hasYear(p)?t('no_oton_note'):t('no_year_note')}</small>`;
+    const age=ageOn(p,nb);
     return `<div class="person"><div class="nm">${esc(p.n)}</div><button class="x" data-del="${i}" aria-label="✕">✕</button>
-    <div class="nx">${t('p_born',fmt(p.b))} · <b>${bi.txt}</b><br>Urip ${bi.urip} · ${N.tri[bi.p%3]} · Ingkel ${N.ingkel[bi.wk%6]} · Lintang ${N.lintang[bi.lint]}<br>
-    ${t('p_next')}: ${ups.length?ups.map(k=>`<a href="#" data-open="${k}" style="color:var(--red);font-weight:700">${fmt(k,{long:1})}</a>`).join(' · '):fmt(nx,{long:1})} ${n===0?`<b>${t('p_today')}</b>`:t('p_in',n)}</div></div>`;}).join('');
+    <div class="nx">${t('p_born',born)}${info}</div>
+    ${famFilter!=='o'?`<div class="ln">🎂 ${t('l_bday')}: ${link(nb)}${age>0?' · '+t('turns',age):''} <small>${inDays(nb)}</small></div>`:''}
+    ${no&&famFilter!=='g'?`<div class="ln">🌺 ${t('l_oton')}: ${link(no)} <small>${inDays(no)}</small></div>`:''}</div>`;}).join('');
+}
+function formBirth(){
+  const d=document.getElementById('p-dd').value, m=document.getElementById('p-mm').value, y=document.getElementById('p-yy').value;
+  if(!d||!m) return null;
+  const b=(y||'-')+'-'+pad(m)+'-'+pad(d), yy=y?+y:2000;
+  const x=new Date(yy,+m-1,+d); if(x.getMonth()!==+m-1) return {bad:1};
+  if(y&&b>TODAY) return {bad:1};
+  return {b};
 }
 function previewBirth(){
-  const b=document.getElementById('p-d').value, el=document.getElementById('p-prev');
-  if(!b){el.innerHTML='';return;}
-  const bi=birthInfo(b);el.innerHTML=`<div class="muted" style="font-size:12.5px">${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · ${t('p_next')} ${fmt(nextOton(b,BASE))}</div>`;
+  const el=document.getElementById('p-prev'), f=formBirth(), y=document.getElementById('p-yy').value, o=document.getElementById('p-o');
+  o.disabled=!y; o.parentElement.style.opacity=y?1:.45;
+  if(!f){el.innerHTML='';return;}
+  if(f.bad){el.innerHTML=`<div class="muted" style="font-size:12.5px;color:var(--red)">${t('p_bad_date')}</div>`;return;}
+  const p={n:'',b:f.b,o:o.checked}, nb=nextBday(p,TODAY);
+  let h=`🎂 ${t('l_bday')}: ${fmt(nb,{long:1})}${ageOn(p,nb)>0?' · '+t('turns',ageOn(p,nb)):''}`;
+  if(showOton(p)){const bi=birthInfo(f.b);h+=`<br>🌺 ${bi.txt} · Bhatara ${N.dewa[bi.wk]} · Urip ${bi.urip} · ${t('l_oton')}: ${fmt(nextOton(f.b,TODAY),{long:1})}`;}
+  el.innerHTML=`<div class="muted" style="font-size:12.5px">${h}</div>`;
 }
-function saveFamily(){store.set('family',JSON.stringify(FAMILY));}
+function fillBirthSelects(){
+  const dd=document.getElementById('p-dd'), mm=document.getElementById('p-mm'), yy=document.getElementById('p-yy');
+  const keep=[dd.value,mm.value,yy.value];
+  dd.innerHTML='<option value="">—</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  mm.innerHTML='<option value="">—</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${monthName(i)}</option>`).join('');
+  const cy=+TODAY.slice(0,4); let yo='<option value="">—</option>'; for(let y=cy;y>=1900;y--) yo+=`<option value="${y}">${y}</option>`; yy.innerHTML=yo;
+  [dd.value,mm.value,yy.value]=keep;
+}
+// ---- storage of the list: Telegram CloudStorage keeps max 4096 characters per key, so it is split ----
+const CHUNK=3500;
+function packFamily(){return JSON.stringify(FAMILY.map(p=>[p.n,p.b,p.o===false?0:1]));}
+function unpackFamily(txt){
+  let arr=[];try{arr=JSON.parse(txt||'[]')||[];}catch(e){arr=[];}
+  return arr.map(x=>Array.isArray(x)?{n:x[0],b:x[1],o:x[2]!==0}:{n:x&&x.n,b:x&&x.b,o:x&&x.o!==false})
+    .filter(p=>p.n&&/^(\d{4}|-)-\d\d-\d\d$/.test(p.b)).slice(0,MAX_PEOPLE);
+}
+function saveFamily(){
+  const txt=packFamily();
+  try{localStorage.setItem('family2',txt);}catch(e){}
+  if(cloudOK()){try{const parts=[];for(let i=0;i<txt.length;i+=CHUNK)parts.push(txt.slice(i,i+CHUNK));if(!parts.length)parts.push('[]');
+    parts.forEach((x,i)=>tg.CloudStorage.setItem('fam'+i,x));tg.CloudStorage.setItem('famn',String(parts.length));}catch(e){}}
+  if(REMIND_ON) syncBot(false);
+}
+function loadFamily(){
+  return new Promise(res=>{
+    const local=localStorage.getItem('family2')||localStorage.getItem('family');
+    if(!cloudOK()) return res(unpackFamily(local));
+    try{tg.CloudStorage.getItem('famn',(e,n)=>{
+      n=+n||0;
+      if(!n){tg.CloudStorage.getItem('family',(e2,v)=>res(unpackFamily(v||local)));return;}  // list saved by the older app version
+      tg.CloudStorage.getItems(Array.from({length:n},(_,i)=>'fam'+i),(e3,vals)=>{
+        if(e3||!vals) return res(unpackFamily(local));
+        res(unpackFamily(Array.from({length:n},(_,i)=>vals['fam'+i]||'').join('')));});
+    });}catch(e){res(unpackFamily(local));}
+  });
+}
+function remCats(){return [...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');}
+function remTimes(){return [...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');}
 function remPayload(){
-  const c=[...document.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c).join('');
-  const s=[...document.querySelectorAll('[data-t]:checked')].map(e=>e.dataset.t).join('');
-  const births=c.includes('o')?FAMILY.slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
+  const c=remCats(), s=remTimes();
+  const births=c.includes('o')?FAMILY.filter(showOton).slice(0,4).map(p=>p.b.replace(/-/g,'')):[];
   return ['r',c||'-',s||'-',LANG,...births].join('_');
+}
+// ---- send settings and the birthday list to the bot (signed by Telegram, so only you can change yours) ----
+let REMIND_ON=false;
+function openBotLink(){const url=`https://t.me/${BOT}?start=${remPayload()}`;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
+async function syncBot(interactive){
+  if(!tg||!tg.initData){if(interactive)openBotLink();return;}
+  const body={init:tg.initData,c:remCats(),t:remTimes(),lang:LANG,lx:localStorage.getItem('lang')?1:0,people:JSON.parse(packFamily())};
+  try{
+    const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!j.ok) throw new Error('sync');
+    try{localStorage.setItem('sync3','1');}catch(e){}
+    if(interactive){ if(j.known) toast(t('sync_ok')); else openBotLink(); }  // the bot can write only after Start
+  }catch(e){ if(interactive){toast(t('sync_fail'));setTimeout(openBotLink,900);} }
 }
 function renderLangs(){
   document.getElementById('langs').innerHTML=LANGS.map((l,i)=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${I18N.lang_name[i]}</button>`).join('');
@@ -1069,7 +1194,7 @@ function applyStatic(){
   document.getElementById('ingkel-info').innerHTML=t('ingkel_intro')+
     N.ingkel.map((k,i)=>`<div class="step"><b>Ingkel ${k}</b> — ${t('ing_'+k)}<br><span class="muted">Wuku: ${N.wuku.filter((_,w)=>w%6===i).join(', ')}</span></div>`).join('');
   fillSel('q-s',N.sapta,t('all'));fillSel('q-p',N.panca,t('all'));fillSel('q-w',N.wuku.map((w,i)=>`${i+1}. ${w}`),t('all'));
-  fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();
+  fillSel('q-ss',SASIH_ALL,t('all'));fillSel('q-tr',N.tri,t('all'));fillQX();fillBirthSelects();
 }
 function renderAll(){
   applyStatic(); renderLangs(); renderHS();
@@ -1098,7 +1223,8 @@ document.addEventListener('click',e=>{
   const lb=e.target.closest('[data-lang]'); if(lb){setLang(lb.dataset.lang);return;}
   const go=e.target.closest('[data-go]'); if(go){showView(go.dataset.go);return;}
   const del=e.target.closest('[data-del]');
-  if(del){const p=FAMILY[+del.dataset.del];if(confirm(t('p_del',p.n))){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();}return;}
+  if(del){const p=FAMILY[+del.dataset.del];if(confirm(t('p_del',p.n))){FAMILY.splice(+del.dataset.del,1);saveFamily();renderFamily();renderHome();renderMonth();}return;}
+  const ff=e.target.closest('[data-ff]'); if(ff){famFilter=ff.dataset.ff;renderFamily();haptic();return;}
   const cer=e.target.closest('[data-cer]'); if(cer){cerSel=cer.dataset.cer;renderCer();renderDewasa();haptic();return;}
   const fb=e.target.closest('#filters button'); if(fb){fsel=+fb.dataset.f;renderYear();haptic();return;}
   const op=e.target.closest('[data-open]');
@@ -1121,18 +1247,18 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setFindMode(b
 ['f-from','f-to','f-wk','f-star'].forEach(id=>document.getElementById(id).addEventListener('change',renderDewasa));
 document.getElementById('q-t').addEventListener('input',renderQuery);
 ['q-s','q-p','q-w','q-ss','q-tr','q-x'].forEach(id=>document.getElementById(id).addEventListener('change',renderQuery));
-document.getElementById('p-d').addEventListener('change',previewBirth);
+['p-dd','p-mm','p-yy','p-o'].forEach(id=>document.getElementById(id).addEventListener('change',previewBirth));
 document.getElementById('p-add').onclick=()=>{
-  const n=document.getElementById('p-n').value.trim(), b=document.getElementById('p-d').value;
-  if(!n||!b){toast(t('p_fill'));return;}
-  if(FAMILY.length>=12){toast(t('p_max'));return;}
-  FAMILY.push({n,b});saveFamily();document.getElementById('p-n').value='';document.getElementById('p-d').value='';previewBirth();
-  renderFamily();renderHome();toast(t('saved'));haptic();
+  const n=document.getElementById('p-n').value.trim(), f=formBirth();
+  if(!n||!f){toast(t('p_fill'));return;}
+  if(f.bad){toast(t('p_bad_date'));return;}
+  if(FAMILY.length>=MAX_PEOPLE){toast(t('p_max'));return;}
+  FAMILY.push({n,b:f.b,o:document.getElementById('p-o').checked});
+  ['p-n','p-dd','p-mm','p-yy'].forEach(id=>document.getElementById(id).value='');document.getElementById('p-o').checked=true;
+  saveFamily();previewBirth();renderFamily();renderHome();renderMonth();toast(t('saved'));haptic();
 };
 document.getElementById('rem-go').onclick=()=>{
-  const pl=remPayload(); store.set('remind',pl);
-  const url=`https://t.me/${BOT}?start=${pl}`;
-  if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);} else window.open(url,'_blank');
+  store.set('remind',remPayload()); REMIND_ON=true; syncBot(true);
 };
 
 // telegram
@@ -1151,11 +1277,17 @@ document.getElementById('f-to').value=addDays(BASE,120)>DATA.last?DATA.last:addD
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);e.min=DATA.first;e.max=DATA.last;});
 initHomeScreen();
 renderAll();
-Promise.all([store.get('family'),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
-  try{FAMILY=(JSON.parse(f||'[]')||[]).filter(p=>p&&p.n&&/^\d{4}-\d\d-\d\d$/.test(p.b));}catch(e){FAMILY=[];}
-  if(r){const [_,c,s]=r.split('_');document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c));document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t));}
+Promise.all([loadFamily(),store.get('remind'),store.get('lang')]).then(([f,r,l])=>{
+  const early=FAMILY; FAMILY=f.concat(early).slice(0,MAX_PEOPLE);  // keep anyone added while the list was still loading
+  if(early.length) saveFamily();
+  if(r){REMIND_ON=true;const [_,c,s]=r.split('_');
+    // settings saved before birthdays existed: switch the new options on once
+    const old=!/^r_[^_]*g/.test(r)&&!/^r_[^_]*_[^_]*w/.test(r);
+    document.querySelectorAll('[data-c]').forEach(e=>e.checked=c.includes(e.dataset.c)||(old&&e.dataset.c==='g'));
+    document.querySelectorAll('[data-t]').forEach(e=>e.checked=s.includes(e.dataset.t)||(old&&e.dataset.t==='w'));}
   if(l&&LANGS.includes(l)&&l!==LANG&&!localStorage.getItem('lang')){LANG=l;renderAll();}
-  else {renderFamily();renderHome();}
+  else {renderFamily();renderHome();renderMonth();}
+  if(REMIND_ON&&FAMILY.length&&!localStorage.getItem('sync3')) syncBot(false);  // once after this update: the bot gets names and birthdays
 });
 // deep link: ?tab=... or Telegram start_param
 (()=>{const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tab');
