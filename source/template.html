@@ -15,13 +15,20 @@
 <meta name="claude:search" content="A Balinese Saka and Pawukon calendar for December 2026 to December 2027, styled like a traditional printed wall calendar. Today view with holy days, countdowns and what to prepare; month grid with wewaran, urip, watek, lintang, sasih, purnama and tilem; a finder for ceremony days using sourced wariga rules; rerainan list with phone-calendar export; family otonan; Telegram bot reminders; prayer guide. Built as a Telegram Mini App.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-// Full screen on phones (Telegram 8.0+): the calendar covers the chat as soon as Telegram opens it
+// Telegram: ready at once, and full screen on phones (8.0+), so the calendar covers the chat as soon as possible
 (function(){try{var w=window.Telegram&&Telegram.WebApp;
-  if(w&&w.initData&&w.isVersionAtLeast&&w.isVersionAtLeast('8.0')&&(w.platform==='ios'||w.platform==='android')&&!w.isFullscreen) w.requestFullscreen();
+  if(w&&w.initData){
+    w.setBackgroundColor&&w.setBackgroundColor('#ddd6c4');
+    w.ready();  // tell Telegram at once: it stops showing the chat and loading screen; the calendar draws a moment later
+    if(w.isVersionAtLeast&&w.isVersionAtLeast('8.0')&&(w.platform==='ios'||w.platform==='android')&&!w.isFullscreen) w.requestFullscreen();
+  }
 }catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+Balinese&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load in the background: the calendar shows at once with fallback fonts, then switches -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+Balinese&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+Balinese&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap"></noscript>
 <style>
 :root{
   --paper:#f7f4ec; --ink:#141414; --red:#d0141c; --soft:#6b6355; --line:#2a2a2a; --tint:#efe9da;
