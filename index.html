@@ -14,6 +14,12 @@
 <meta name="theme-color" content="#111111">
 <meta name="claude:search" content="A Balinese Saka and Pawukon calendar for December 2026 to December 2027, styled like a traditional printed wall calendar. Today view with holy days, countdowns and what to prepare; month grid with wewaran, urip, watek, lintang, sasih, purnama and tilem; a finder for ceremony days using sourced wariga rules; rerainan list with phone-calendar export; family otonan; Telegram bot reminders; prayer guide. Built as a Telegram Mini App.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+// Full screen on phones (Telegram 8.0+): the calendar covers the chat as soon as Telegram opens it
+(function(){try{var w=window.Telegram&&Telegram.WebApp;
+  if(w&&w.initData&&w.isVersionAtLeast&&w.isVersionAtLeast('8.0')&&(w.platform==='ios'||w.platform==='android')&&!w.isFullscreen) w.requestFullscreen();
+}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+Balinese&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +30,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#ddd6c4;color:var(--ink);font-family:var(--cond)}
-body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
+/* in full screen Telegram's Close and menu buttons sit over the top: keep the page below them */
+:root{--sat:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
+body{padding:calc(8px + var(--sat)) 6px calc(70px + var(--sab))}
 /* ornate frame */
 .frame{
   max-width:760px;margin:0 auto;padding:11px;border:2px solid var(--ink);
@@ -110,15 +118,15 @@ body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
 .prayer .lat{font-family:var(--serif);font-size:26px;margin:2px 0}
 .prayer .sub{font-family:var(--serif);font-style:italic;font-size:12px}
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111;padding-bottom:var(--sab);z-index:5}
 .tabs button{flex:1;background:none;border:0;color:#bbb;font:700 12px var(--head);letter-spacing:.6px;padding:13px 4px;text-transform:uppercase}
 .tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--red)}
 .view{display:none}.view.on{display:block}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-top:3px solid var(--ink);
-  transform:translateY(102%);transition:transform .25s ease;z-index:10;padding:0 0 calc(16px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(88vh - var(--sat));overflow:auto;background:var(--paper);border-top:3px solid var(--ink);
+  transform:translateY(102%);transition:transform .25s ease;z-index:10;padding:0 0 calc(16px + var(--sab));max-width:760px;margin:0 auto}
 .sheet.on{transform:none}
 .sh-top{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1.5px solid var(--ink)}
 .sh-num{font:700 46px/1 var(--head);min-width:58px;text-align:center}
@@ -155,7 +163,7 @@ body{padding:8px 6px calc(70px + env(safe-area-inset-bottom))}
   .day .b1.full{display:flex} .day .t1 .full,.day .t2 .full{display:inline} .day .t1,.day .t2{justify-content:space-between} .wk{font-size:9.5px} .wk .wn{font-size:11px} }
 /* ---- v2 additions ---- */
 :root{--ok:#1f7a3a;--warn:#b35c00}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(64px + var(--sab))}
 .tabs button{font-size:11px;padding:12px 2px;letter-spacing:.3px}
 .tabs button .ic{display:block;font-size:17px;line-height:1;margin-bottom:3px;letter-spacing:0}
 .pad{padding:10px 10px 12px}
@@ -231,7 +239,7 @@ details.acc[open] summary::after{content:"－"}
 details.acc .bd{padding:0 10px 10px;font-size:13px;line-height:1.45}
 .step{padding:6px 0;border-top:1px dotted #bdb39c}
 .step b{font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:8px 14px;border-radius:16px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(76px + var(--sab));transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:8px 14px;border-radius:16px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .month{font-size:23px}
 </style>
